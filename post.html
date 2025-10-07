@@ -1,0 +1,2243 @@
+
+<!DOCTYPE html>
+<html>
+	<head>
+		<meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+		<title>1337b04rd: Go Coverage Report</title>
+		<style>
+			body {
+				background: black;
+				color: rgb(80, 80, 80);
+			}
+			body, pre, #legend span {
+				font-family: Menlo, monospace;
+				font-weight: bold;
+			}
+			#topbar {
+				background: black;
+				position: fixed;
+				top: 0; left: 0; right: 0;
+				height: 42px;
+				border-bottom: 1px solid rgb(80, 80, 80);
+			}
+			#content {
+				margin-top: 50px;
+			}
+			#nav, #legend {
+				float: left;
+				margin-left: 10px;
+			}
+			#legend {
+				margin-top: 12px;
+			}
+			#nav {
+				margin-top: 10px;
+			}
+			#legend span {
+				margin: 0 5px;
+			}
+			.cov0 { color: rgb(192, 0, 0) }
+.cov1 { color: rgb(128, 128, 128) }
+.cov2 { color: rgb(116, 140, 131) }
+.cov3 { color: rgb(104, 152, 134) }
+.cov4 { color: rgb(92, 164, 137) }
+.cov5 { color: rgb(80, 176, 140) }
+.cov6 { color: rgb(68, 188, 143) }
+.cov7 { color: rgb(56, 200, 146) }
+.cov8 { color: rgb(44, 212, 149) }
+.cov9 { color: rgb(32, 224, 152) }
+.cov10 { color: rgb(20, 236, 155) }
+
+		</style>
+	</head>
+	<body>
+		<div id="topbar">
+			<div id="nav">
+				<select id="files">
+				
+				<option value="file0">1337b04rd/cmd/1337b04rd/main.go (0.0%)</option>
+				
+				<option value="file1">1337b04rd/helper/helper.go (0.0%)</option>
+				
+				<option value="file2">1337b04rd/internal/adapters/http/handlers/commentHandler.go (0.0%)</option>
+				
+				<option value="file3">1337b04rd/internal/adapters/http/handlers/pageHandler.go (0.0%)</option>
+				
+				<option value="file4">1337b04rd/internal/adapters/http/handlers/postHandler.go (0.0%)</option>
+				
+				<option value="file5">1337b04rd/internal/adapters/http/handlers/userHandler.go (0.0%)</option>
+				
+				<option value="file6">1337b04rd/internal/adapters/middleware/sessionMeddleware.go (0.0%)</option>
+				
+				<option value="file7">1337b04rd/internal/adapters/repositories/cache/commentRepo.go (0.0%)</option>
+				
+				<option value="file8">1337b04rd/internal/adapters/repositories/cache/postRepo.go (0.0%)</option>
+				
+				<option value="file9">1337b04rd/internal/adapters/repositories/cache/userRepo.go (0.0%)</option>
+				
+				<option value="file10">1337b04rd/internal/adapters/repositories/postgres/commentRepo.go (0.0%)</option>
+				
+				<option value="file11">1337b04rd/internal/adapters/repositories/postgres/postRepo.go (0.0%)</option>
+				
+				<option value="file12">1337b04rd/internal/adapters/repositories/postgres/userRepo.go (0.0%)</option>
+				
+				<option value="file13">1337b04rd/internal/adapters/storage/s3_storage.go (0.0%)</option>
+				
+				<option value="file14">1337b04rd/internal/config/config.go (0.0%)</option>
+				
+				<option value="file15">1337b04rd/internal/config/db.go (0.0%)</option>
+				
+				<option value="file16">1337b04rd/internal/config/routes.go (0.0%)</option>
+				
+				<option value="file17">1337b04rd/internal/core/domain/error.go (0.0%)</option>
+				
+				<option value="file18">1337b04rd/internal/core/domain/user.go (0.0%)</option>
+				
+				<option value="file19">1337b04rd/internal/core/services/PostServices.go (0.0%)</option>
+				
+				<option value="file20">1337b04rd/internal/core/services/commentServices.go (0.0%)</option>
+				
+				<option value="file21">1337b04rd/internal/core/services/commentThreadBuilder.go (0.0%)</option>
+				
+				<option value="file22">1337b04rd/internal/core/services/userServices.go (0.0%)</option>
+				
+				</select>
+			</div>
+			<div id="legend">
+				<span>not tracked</span>
+			
+				<span class="cov0">not covered</span>
+				<span class="cov8">covered</span>
+			
+			</div>
+		</div>
+		<div id="content">
+		
+		<pre class="file" id="file0" style="display: none">package main
+
+import (
+        "1337b04rd/helper"
+        "1337b04rd/internal/adapters/http/handlers"
+        "1337b04rd/internal/adapters/repositories/postgres"
+        "1337b04rd/internal/adapters/storage"
+        "1337b04rd/internal/config"
+        "1337b04rd/internal/core/services"
+        "context"
+        "flag"
+        "fmt"
+        "log"
+        "log/slog"
+        "net/http"
+        "os"
+        "os/signal"
+        "time"
+)
+
+func main() <span class="cov0" title="0">{
+        port := flag.Int("port", 8080, "Listening port number")
+        help := flag.Bool("help", false, "Show help")
+        flag.Parse()
+
+        if *help </span><span class="cov0" title="0">{
+                helper.PrintUsage()
+                return
+        }</span>
+
+        // logger := slog.New(slog.NewTextHandler(os.Stdout, &amp;slog.HandlerOptions{
+        //         Level: slog.LevelInfo,
+        // }))
+        // slog.SetDefault(logger)
+
+        <span class="cov0" title="0">db := config.ConnectPostgres()
+        defer db.Close()
+
+        s3Endpoint := config.GetEnv("S3_ENDPOINT", "http://localhost:9000")
+        postsBucket := config.GetEnv("S3_BUCKET_POSTS", "posts")
+        // commentsBucket := config.GetEnv("S3_BUCKET_COMMENTS", "comments")
+
+        // Initialize S3 Storage adapters
+        postImageStorage := storage.NewS3Storage(s3Endpoint, postsBucket)
+
+        slog.Info("S3 Storage initialized",
+                "endpoint", s3Endpoint,
+                "postsBucket", postsBucket)
+
+        // var users []domain.User
+        // userRepo := cache.NewUserRepo(users)
+        userRepo := postgres.NewUserRepo(db, nil)
+        userService := services.NewUserService(userRepo, nil)
+        userHandler := handlers.NewUserHandler(userService)
+        //
+        // var posts []domain.Post
+        // postRepo := cache.NewpostRepo(posts)
+        postRepo := postgres.NewpostRepo(db)
+        postService := services.NewPostService(postRepo)
+        postService.StartArchiveWorker(context.Background())
+        postHandler := handlers.NewPostHandler(postService, postImageStorage)
+
+        // var comments []domain.Comment
+        // commentRepo := cache.NewCommentRepo(comments)
+        commentRepo := postgres.NewCommentRepo(db)
+        commentService := services.NewCommentService(commentRepo)
+        commentHandler := handlers.NewCommentHandler(commentService, userService, postImageStorage)
+
+        pageHandler := handlers.NewPageHandler(userService, postService, commentService)
+
+        mux := http.NewServeMux()
+        config.SetupRoutes(mux, pageHandler, userHandler, postHandler, commentHandler, userService)
+
+        if *port &lt; 1 || *port &gt; 65535 </span><span class="cov0" title="0">{
+                log.Fatal("Invalid port number")
+        }</span>
+
+        <span class="cov0" title="0">addr := fmt.Sprintf(":%d", *port)
+
+        server := &amp;http.Server{
+                Addr:         addr,
+                Handler:      mux,
+                ReadTimeout:  10 * time.Second,
+                WriteTimeout: 10 * time.Second,
+        }
+
+        stop := make(chan os.Signal, 1)
+        signal.Notify(stop, os.Interrupt)
+
+        go func() </span><span class="cov0" title="0">{
+                log.Printf("🚀 1337b04rd server is running on %s\n", addr)
+                if err := server.ListenAndServe(); err != nil &amp;&amp; err != http.ErrServerClosed </span><span class="cov0" title="0">{
+                        log.Fatalf("Server failed: %v", err)
+                }</span>
+        }()
+
+        <span class="cov0" title="0">&lt;-stop
+        log.Println("Shutting down server...")
+
+        ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+        defer cancel()
+
+        if err := server.Shutdown(ctx); err != nil </span><span class="cov0" title="0">{
+                log.Fatalf("Graceful shutdown failed: %v", err)
+        }</span>
+
+        <span class="cov0" title="0">log.Println("Server exited gracefully")</span>
+}
+</pre>
+		
+		<pre class="file" id="file1" style="display: none">package helper
+
+import "fmt"
+
+func PrintUsage() <span class="cov0" title="0">{
+        fmt.Println(`hacker board
+
+Usage:
+  1337b04rd [--port &lt;N&gt;]  
+  1337b04rd --help
+
+Options:
+  --help       Show this screen.
+  --port N     Port number.`)
+}</span>
+</pre>
+		
+		<pre class="file" id="file2" style="display: none">package handlers
+
+import (
+        "1337b04rd/internal/adapters/middleware"
+        "1337b04rd/internal/core/domain"
+        "1337b04rd/internal/core/ports"
+        "bytes"
+        "fmt"
+        "io"
+        "log"
+        "net/http"
+        "strconv"
+        "time"
+)
+
+type CommentHandler struct {
+        commentService ports.CommentService
+        userService    ports.UserService
+        storage        ports.ImageStorage
+}
+
+func NewCommentHandler(commentService ports.CommentService, userService ports.UserService, storage ports.ImageStorage) *CommentHandler <span class="cov0" title="0">{
+        return &amp;CommentHandler{
+                commentService: commentService,
+                userService:    userService,
+                storage:        storage,
+        }
+}</span>
+
+func (h *CommentHandler) AddComment(w http.ResponseWriter, r *http.Request) <span class="cov0" title="0">{
+        ctx := r.Context()
+
+        sessionID, ok := middleware.GetSessionID(r)
+        if !ok </span><span class="cov0" title="0">{
+                http.Error(w, "session not found", http.StatusUnauthorized)
+                return
+        }</span>
+
+        <span class="cov0" title="0">user, err := h.userService.GetUser(ctx, sessionID)
+        if err != nil </span><span class="cov0" title="0">{
+                http.Error(w, "failed to fetch user info", http.StatusInternalServerError)
+                return
+        }</span>
+
+        <span class="cov0" title="0">if err := r.ParseMultipartForm(10 &lt;&lt; 20); err != nil </span><span class="cov0" title="0">{
+                http.Error(w, "failed to parse form", http.StatusBadRequest)
+                return
+        }</span>
+
+        <span class="cov0" title="0">postIDStr := r.FormValue("post_id")
+        content := r.FormValue("comment")
+        parentIDStr := r.FormValue("parent_id")
+
+        postID, err := strconv.Atoi(postIDStr)
+        if err != nil </span><span class="cov0" title="0">{
+                http.Error(w, "invalid post ID", http.StatusBadRequest)
+                return
+        }</span>
+
+        <span class="cov0" title="0">var parentID *int
+        if parentIDStr != "" </span><span class="cov0" title="0">{
+                if pid, err := strconv.Atoi(parentIDStr); err == nil </span><span class="cov0" title="0">{
+                        parentID = &amp;pid
+                }</span>
+        }
+
+        <span class="cov0" title="0">var imageURL *string
+        file, header, err := r.FormFile("file")
+        if err == nil </span><span class="cov0" title="0">{
+                defer file.Close()
+
+                contentType := header.Header.Get("Content-Type")
+                if contentType != "image/jpeg" &amp;&amp; contentType != "image/png" &amp;&amp; contentType != "image/gif" </span><span class="cov0" title="0">{
+                        http.Error(w, "unsupported image type", http.StatusBadRequest)
+                        return
+                }</span>
+
+                <span class="cov0" title="0">buf := new(bytes.Buffer)
+                if _, err := io.Copy(buf, file); err != nil </span><span class="cov0" title="0">{
+                        http.Error(w, "failed to read image", http.StatusInternalServerError)
+                        return
+                }</span>
+
+                <span class="cov0" title="0">filename := generateRandomFilename(header.Filename)
+                uploadedURL, err := h.storage.Upload(ctx, filename, buf.Bytes(), contentType)
+                if err != nil </span><span class="cov0" title="0">{
+                        http.Error(w, "failed to upload image", http.StatusInternalServerError)
+                        return
+                }</span>
+                <span class="cov0" title="0">imageURL = &amp;uploadedURL</span>
+        }
+
+        <span class="cov0" title="0">newComment := domain.Comment{
+                PostID:          postID,
+                ParentCommentID: parentID,
+                UserSessionID:   sessionID,
+                Content:         content,
+                ImageURL:        imageURL,
+                CreatedAt:       time.Now(),
+                DisplayName:     user.DisplayName,
+                AvatarURL:       user.AvatarURL,
+        }
+
+        savedComment, err := h.commentService.CreateComment(ctx, newComment)
+        if err != nil </span><span class="cov0" title="0">{
+                http.Error(w, "failed to create comment", http.StatusInternalServerError)
+                return
+        }</span>
+
+        <span class="cov0" title="0">log.Printf("Comment %d added to post %d", savedComment.ID, savedComment.PostID)
+        http.Redirect(w, r, fmt.Sprintf("/post/%d", postID), http.StatusSeeOther)</span>
+}
+</pre>
+		
+		<pre class="file" id="file3" style="display: none">package handlers
+
+import (
+        "1337b04rd/internal/adapters/middleware"
+        "1337b04rd/internal/core/domain"
+        "1337b04rd/internal/core/ports"
+        "1337b04rd/internal/core/services"
+        "fmt"
+        "html/template"
+        "log"
+        "net/http"
+        "path/filepath"
+        "strconv"
+        "strings"
+)
+
+type PageHandler struct {
+        userService    ports.UserService
+        postService    ports.PostService
+        commentService ports.CommentService
+        templates      map[string]*template.Template
+}
+
+func NewPageHandler(userService ports.UserService, postService ports.PostService, commentService ports.CommentService) *PageHandler <span class="cov0" title="0">{
+        pages := []string{
+                "catalog.html",
+                "archive.html",
+                "post.html",
+                "archive-post.html",
+                "error.html",
+                "create-post.html",
+                "settings.html",
+        }
+
+        templates := make(map[string]*template.Template)
+        for _, page := range pages </span><span class="cov0" title="0">{
+                templatePath := filepath.Join("internal", "adapters", "http", "templates", page)
+                templates[page] = template.Must(template.ParseFiles(templatePath))
+        }</span>
+
+        <span class="cov0" title="0">return &amp;PageHandler{
+                userService:    userService,
+                postService:    postService,
+                commentService: commentService,
+                templates:      templates,
+        }</span>
+}
+
+func (h *PageHandler) render(w http.ResponseWriter, tmpl string, data interface{}) <span class="cov0" title="0">{
+        t, ok := h.templates[tmpl]
+        if !ok </span><span class="cov0" title="0">{
+                http.Error(w, "template not found", http.StatusInternalServerError)
+                return
+        }</span>
+
+        <span class="cov0" title="0">if err := t.Execute(w, data); err != nil </span><span class="cov0" title="0">{
+                http.Error(w, err.Error(), http.StatusInternalServerError)
+                return
+        }</span>
+}
+
+func (h *PageHandler) ShowCatalog(w http.ResponseWriter, r *http.Request) <span class="cov0" title="0">{
+        ctx := r.Context()
+
+        posts, err := h.postService.GetActive(ctx)
+        if err != nil </span><span class="cov0" title="0">{
+                http.Error(w, "failed to load posts", http.StatusInternalServerError)
+                return
+        }</span>
+
+        <span class="cov0" title="0">h.render(w, "catalog.html", posts)</span>
+}
+
+func (h *PageHandler) ShowArchive(w http.ResponseWriter, r *http.Request) <span class="cov0" title="0">{
+        ctx := r.Context()
+
+        posts, err := h.postService.GetArchived(ctx)
+        if err != nil </span><span class="cov0" title="0">{
+                http.Error(w, "failed to load archived posts", http.StatusInternalServerError)
+                return
+        }</span>
+
+        <span class="cov0" title="0">h.render(w, "archive.html", posts)</span>
+}
+
+func (h *PageHandler) ShowPost(w http.ResponseWriter, r *http.Request) <span class="cov0" title="0">{
+        ctx := r.Context()
+
+        path := strings.TrimPrefix(r.URL.Path, "/post/")
+        if path == "" || strings.Contains(path, "/") </span><span class="cov0" title="0">{
+                h.render(w, "error.html", domain.Error{Message: "Invalid post ID"})
+                return
+        }</span>
+
+        <span class="cov0" title="0">postID, err := strconv.Atoi(path)
+        if err != nil </span><span class="cov0" title="0">{
+                h.render(w, "error.html", domain.Error{Message: "Invalid post ID"})
+                return
+        }</span>
+
+        <span class="cov0" title="0">post, err := h.postService.GetPostByID(ctx, postID)
+        if err != nil </span><span class="cov0" title="0">{
+                h.render(w, "error.html", domain.Error{Message: "Post not found"})
+                return
+        }</span>
+
+        <span class="cov0" title="0">comments, err := h.commentService.GetCommentsByPostID(ctx, postID)
+        if err != nil </span><span class="cov0" title="0">{
+                h.render(w, "error.html", domain.Error{Message: "Internal server error"})
+                return
+        }</span>
+
+        <span class="cov0" title="0">sessionID, ok := middleware.GetSessionID(r)
+        if !ok </span><span class="cov0" title="0">{
+                h.render(w, "error.html", domain.Error{Message: "Session not found"})
+                return
+        }</span>
+
+        <span class="cov0" title="0">user, err := h.userService.GetUser(ctx, sessionID)
+        if err != nil </span><span class="cov0" title="0">{
+                h.render(w, "error.html", domain.Error{Message: "User not found"})
+                return
+        }</span>
+        <span class="cov0" title="0">commentThreads := services.BuildCommentTree(comments)
+
+        data := struct {
+                domain.Post
+                User     domain.User
+                Comments []*services.CommentThread
+        }{
+                Post:     post,
+                User:     user,
+                Comments: commentThreads,
+        }
+        h.render(w, "post.html", data)</span>
+}
+
+func (h *PageHandler) ShowArchivePost(w http.ResponseWriter, r *http.Request) <span class="cov0" title="0">{
+        ctx := r.Context()
+
+        path := strings.TrimPrefix(r.URL.Path, "/archive-post/")
+        if path == "" || strings.Contains(path, "/") </span><span class="cov0" title="0">{
+                h.render(w, "error.html", domain.Error{Message: "post not found"})
+                return
+        }</span>
+
+        <span class="cov0" title="0">postID, err := strconv.Atoi(path)
+        if err != nil </span><span class="cov0" title="0">{
+                h.render(w, "error.html", domain.Error{Message: "Internal server error"})
+                return
+        }</span>
+
+        <span class="cov0" title="0">post, err := h.postService.GetPostByID(ctx, postID)
+        if err != nil </span><span class="cov0" title="0">{
+                h.render(w, "error.html", domain.Error{Message: "Post not found"})
+                return
+        }</span>
+
+        <span class="cov0" title="0">comments, err := h.commentService.GetCommentsByPostID(ctx, postID)
+        if err != nil </span><span class="cov0" title="0">{
+                h.render(w, "error.html", domain.Error{Message: "Internal server error"})
+                return
+        }</span>
+
+        <span class="cov0" title="0">sessionID, ok := middleware.GetSessionID(r)
+        if !ok </span><span class="cov0" title="0">{
+                h.render(w, "error.html", domain.Error{Message: "Session not found"})
+                return
+        }</span>
+
+        <span class="cov0" title="0">user, err := h.userService.GetUser(ctx, sessionID)
+        if err != nil </span><span class="cov0" title="0">{
+                h.render(w, "error.html", domain.Error{Message: "User not found"})
+                return
+        }</span>
+
+        <span class="cov0" title="0">commentThreads := services.BuildCommentTree(comments)
+
+        data := struct {
+                domain.Post
+                User     domain.User
+                Comments []*services.CommentThread
+        }{
+                Post:     post,
+                User:     user,
+                Comments: commentThreads,
+        }
+        h.render(w, "archive-post.html", data)</span>
+}
+
+func (h *PageHandler) ShowCreatePostPage(w http.ResponseWriter, r *http.Request) <span class="cov0" title="0">{
+        h.render(w, "create-post.html", nil)
+}</span>
+
+func (h *PageHandler) ShowSettingsPage(w http.ResponseWriter, r *http.Request) <span class="cov0" title="0">{
+        ctx := r.Context()
+
+        sessionID, ok := middleware.GetSessionID(r)
+        if !ok </span><span class="cov0" title="0">{
+                return
+        }</span>
+
+        // Get user info to display current settings
+        <span class="cov0" title="0">user, err := h.userService.GetUser(ctx, sessionID)
+        if err != nil </span><span class="cov0" title="0">{
+                http.Error(w, "failed to get user info", http.StatusInternalServerError)
+                return
+        }</span>
+
+        // Pass user data to the template as simple string map
+        // Check for success parameter
+        <span class="cov0" title="0">success := r.URL.Query().Get("success")
+
+        h.render(w, "settings.html", map[string]string{
+                "Username": user.DisplayName,
+                "Success":  success,
+        })</span>
+}
+
+// UpdateSettings handles the form submission to update user settings
+func (h *PageHandler) UpdateSettings(w http.ResponseWriter, r *http.Request) <span class="cov0" title="0">{
+        ctx := r.Context()
+
+        sessionID, ok := middleware.GetSessionID(r)
+        if !ok </span><span class="cov0" title="0">{
+                http.Error(w, "session not found", http.StatusUnauthorized)
+                return
+        }</span>
+
+        <span class="cov0" title="0">if err := r.ParseForm(); err != nil </span><span class="cov0" title="0">{
+                http.Error(w, "invalid form data", http.StatusBadRequest)
+                return
+        }</span>
+
+        <span class="cov0" title="0">customName := r.FormValue("username")
+        if err := h.userService.UpdateCustomName(ctx, sessionID, customName); err != nil </span><span class="cov0" title="0">{
+                http.Error(w, fmt.Sprintf("failed to update settings: %v", err), http.StatusInternalServerError)
+                return
+        }</span>
+        <span class="cov0" title="0">log.Println("custom name", customName)
+        http.Redirect(w, r, "/settings?success=true", http.StatusSeeOther)</span>
+}
+
+func (h *PageHandler) ShowErrorPage(w http.ResponseWriter, r *http.Request) <span class="cov0" title="0">{
+        h.render(w, "error.html", map[string]string{
+                "Message": "Something went wrong.",
+        })
+}</span>
+</pre>
+		
+		<pre class="file" id="file4" style="display: none">package handlers
+
+import (
+        "1337b04rd/internal/adapters/middleware"
+        "1337b04rd/internal/core/domain"
+        "1337b04rd/internal/core/ports"
+        "bytes"
+        "crypto/rand"
+        "encoding/hex"
+        "fmt"
+        "io"
+        "log"
+        "net/http"
+        "path/filepath"
+)
+
+type PostHandler struct {
+        postService ports.PostService
+        storage     ports.ImageStorage
+}
+
+func NewPostHandler(postService ports.PostService, storage ports.ImageStorage) *PostHandler <span class="cov0" title="0">{
+        return &amp;PostHandler{
+                postService: postService,
+                storage:     storage,
+        }
+}</span>
+
+func (h *PostHandler) Create(w http.ResponseWriter, r *http.Request) <span class="cov0" title="0">{
+        ctx := r.Context()
+
+        sessionID, ok := middleware.GetSessionID(r)
+        if !ok </span><span class="cov0" title="0">{
+                http.Error(w, "no active session, please refrresh the page", http.StatusNotFound)
+        }</span>
+
+        <span class="cov0" title="0">if err := r.ParseMultipartForm(10 &lt;&lt; 20); err != nil </span><span class="cov0" title="0">{
+                http.Error(w, "failed to parse form", http.StatusBadRequest)
+                return
+        }</span>
+
+        <span class="cov0" title="0">title := r.FormValue("subject")
+        content := r.FormValue("comment")
+
+        var imageURL *string
+
+        file, header, err := r.FormFile("file")
+        if err == nil </span><span class="cov0" title="0">{
+                defer file.Close()
+
+                contentType := header.Header.Get("Content-Type")
+                if contentType != "image/jpeg" &amp;&amp; contentType != "image/png" &amp;&amp; contentType != "image/gif" </span><span class="cov0" title="0">{
+                        http.Error(w, "unsupported image type", http.StatusBadRequest)
+                        return
+                }</span>
+
+                <span class="cov0" title="0">buf := new(bytes.Buffer)
+                if _, err := io.Copy(buf, file); err != nil </span><span class="cov0" title="0">{
+                        http.Error(w, "failed to read image", http.StatusInternalServerError)
+                        log.Println("Error reading image:", err)
+                        return
+                }</span>
+
+                <span class="cov0" title="0">filename := generateRandomFilename(header.Filename)
+
+                uploadedURL, err := h.storage.Upload(ctx, filename, buf.Bytes(), contentType)
+                if err != nil </span><span class="cov0" title="0">{
+                        http.Error(w, "failed to upload image", http.StatusInternalServerError)
+                        log.Println("Error uploading image:", err)
+                        return
+                }</span>
+
+                <span class="cov0" title="0">imageURL = &amp;uploadedURL
+
+                log.Println("Uploaded image to:", uploadedURL)</span>
+        }
+
+        <span class="cov0" title="0">newPost := domain.Post{
+                Title:         title,
+                Content:       content,
+                ImageURL:      imageURL,
+                UserSessionID: sessionID,
+        }
+
+        newPost, err = h.postService.Create(ctx, newPost)
+        if err != nil </span><span class="cov0" title="0">{
+                http.Error(w, "failed to create post", http.StatusInternalServerError)
+        }</span>
+
+        <span class="cov0" title="0">log.Printf("New post created with ID: %d", newPost.ID)
+
+        http.Redirect(w, r, fmt.Sprintf("/post/%d", newPost.ID), http.StatusSeeOther)</span>
+}
+
+func generateRandomFilename(originalName string) string <span class="cov0" title="0">{
+        b := make([]byte, 8)
+        rand.Read(b)
+        ext := filepath.Ext(originalName)
+        return hex.EncodeToString(b) + ext
+}</span>
+</pre>
+		
+		<pre class="file" id="file5" style="display: none">package handlers
+
+import (
+        "1337b04rd/internal/core/ports"
+        "net/http"
+)
+
+type UserHandler struct {
+        userService ports.UserService
+}
+
+func NewUserHandler(userService ports.UserService) *UserHandler <span class="cov0" title="0">{
+        return &amp;UserHandler{
+                userService: userService,
+        }
+}</span>
+
+func (h *UserHandler) CreateSession(w http.ResponseWriter, r *http.Request) <span class="cov0" title="0">{
+        ctx := r.Context()
+
+        customDisplayName := r.FormValue("username")
+
+        user, err := h.userService.CreateUser(ctx, &amp;customDisplayName)
+        if err != nil </span><span class="cov0" title="0">{
+                http.Error(w, "failed to create session", http.StatusInternalServerError)
+        }</span>
+
+        <span class="cov0" title="0">cookie := http.Cookie{
+                Name:     "user_session",
+                Value:    user.SessionID,
+                Path:     "/",
+                Expires:  user.ExpiresAt,
+                HttpOnly: true,
+                SameSite: http.SameSiteStrictMode,
+        }
+        http.SetCookie(w, &amp;cookie)
+
+        w.WriteHeader(http.StatusOK)</span>
+}
+</pre>
+		
+		<pre class="file" id="file6" style="display: none">package middleware
+
+import (
+        "1337b04rd/internal/core/domain"
+        "1337b04rd/internal/core/ports"
+        "context"
+        "log"
+        "net/http"
+)
+
+type ContextKey string
+
+const SessionIDKey ContextKey = "sessionID"
+
+func SessionMiddleware(userService ports.UserService) func(http.Handler) http.Handler <span class="cov0" title="0">{
+        return func(next http.Handler) http.Handler </span><span class="cov0" title="0">{
+                // Helper function to create and set a session cookie
+                setSessionCookie := func(w http.ResponseWriter, user domain.User) </span><span class="cov0" title="0">{
+                        sessionCookie := http.Cookie{
+                                Name:     "user_session",
+                                Value:    user.SessionID,
+                                Path:     "/",
+                                Expires:  user.ExpiresAt,
+                                HttpOnly: true,
+                                SameSite: http.SameSiteStrictMode,
+                        }
+                        http.SetCookie(w, &amp;sessionCookie)
+                }</span>
+
+                <span class="cov0" title="0">return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) </span><span class="cov0" title="0">{
+                        displayName := r.URL.Query().Get("username")
+                        cookie, err := r.Cookie("user_session")
+
+                        // Case 1: No session cookie, create a new user session
+                        if err == http.ErrNoCookie </span><span class="cov0" title="0">{
+                                ctx := r.Context()
+                                user, err := userService.CreateUser(ctx, &amp;displayName)
+                                if err != nil </span><span class="cov0" title="0">{
+                                        http.Error(w, "Failed to create user session", http.StatusInternalServerError)
+                                        return
+                                }</span>
+
+                                <span class="cov0" title="0">setSessionCookie(w, user) // Set the session cookie
+                                ctx = context.WithValue(ctx, SessionIDKey, user.SessionID)
+                                next.ServeHTTP(w, r.WithContext(ctx))
+                                return</span>
+                        }
+
+                        // Case 2: Session cookie exists, validate session
+                        <span class="cov0" title="0">if err != nil </span><span class="cov0" title="0">{
+                                http.Error(w, "Invalid session", http.StatusBadRequest)
+                                return
+                        }</span>
+
+                        // Validate session from cookie
+                        <span class="cov0" title="0">ctx := r.Context()
+                        _, err = userService.GetUser(ctx, cookie.Value)
+                        if err != nil </span><span class="cov0" title="0">{
+                                // If session is invalid, create a new user session
+                                user, err := userService.CreateUser(ctx, &amp;displayName)
+                                if err != nil </span><span class="cov0" title="0">{
+                                        http.Error(w, "Failed to create user session", http.StatusInternalServerError)
+                                        return
+                                }</span>
+
+                                <span class="cov0" title="0">setSessionCookie(w, user) // Set the session cookie
+                                ctx = context.WithValue(ctx, SessionIDKey, user.SessionID)
+                                next.ServeHTTP(w, r.WithContext(ctx))
+                                return</span>
+                        }
+
+                        // Case 3: Refresh session if valid
+                        <span class="cov0" title="0">err = userService.RefreshSession(ctx, cookie.Value)
+                        if err != nil </span><span class="cov0" title="0">{
+                                log.Printf("Failed to refresh session: %v", err)
+                        }</span>
+
+                        // Continue with the valid session in context
+                        <span class="cov0" title="0">ctx = context.WithValue(ctx, SessionIDKey, cookie.Value)
+                        next.ServeHTTP(w, r.WithContext(ctx))</span>
+                })
+        }
+}
+
+func GetSessionID(r *http.Request) (string, bool) <span class="cov0" title="0">{
+        sessionID, ok := r.Context().Value(SessionIDKey).(string)
+        return sessionID, ok
+}</span>
+</pre>
+		
+		<pre class="file" id="file7" style="display: none">package cache
+
+import (
+        "1337b04rd/internal/core/domain"
+        "context"
+        "time"
+)
+
+type CommentRepo struct {
+        comments []domain.Comment
+}
+
+func NewCommentRepo(comments []domain.Comment) *CommentRepo <span class="cov0" title="0">{
+        return &amp;CommentRepo{
+                comments: comments,
+        }
+}</span>
+
+func (r *CommentRepo) Create(ctx context.Context, comment domain.Comment) (domain.Comment, error) <span class="cov0" title="0">{
+        comment.ID = len(r.comments)
+        r.comments = append(r.comments, comment)
+
+        return comment, nil
+}</span>
+
+func (r *CommentRepo) GetByPostID(ctx context.Context, postID int) ([]domain.Comment, error) <span class="cov0" title="0">{
+        var comments []domain.Comment
+
+        for _, comment := range r.comments </span><span class="cov0" title="0">{
+                if comment.PostID == postID </span><span class="cov0" title="0">{
+                        comments = append(comments, comment)
+                }</span>
+        }
+
+        <span class="cov0" title="0">return comments, nil</span>
+}
+
+func (r *CommentRepo) GetByID(ctx context.Context, commentID string) (domain.Comment, error) <span class="cov0" title="0">{
+        return domain.Comment{}, nil
+}</span>
+
+func (r *CommentRepo) DeleteByID(ctx context.Context, commentID string) error <span class="cov0" title="0">{
+        return nil
+}</span>
+
+func (r *CommentRepo) DeleteByPostID(ctx context.Context, postID string) error <span class="cov0" title="0">{
+        return nil
+}</span>
+
+func (r *CommentRepo) GetLatestCommentTime(ctx context.Context, postID string) (time.Time, error) <span class="cov0" title="0">{
+        return time.Time{}, nil
+}</span>
+</pre>
+		
+		<pre class="file" id="file8" style="display: none">package cache
+
+import (
+        "1337b04rd/internal/core/domain"
+        "context"
+        "errors"
+)
+
+type PostRepo struct {
+        posts []domain.Post
+}
+
+func NewpostRepo(posts []domain.Post) *PostRepo <span class="cov0" title="0">{
+        return &amp;PostRepo{
+                posts: posts,
+        }
+}</span>
+
+func (r *PostRepo) Create(ctx context.Context, post domain.Post) (domain.Post, error) <span class="cov0" title="0">{
+        post.ID = len(r.posts)
+        r.posts = append(r.posts, post)
+
+        return post, nil
+}</span>
+
+func (r *PostRepo) GetByID(ctx context.Context, postID int) (domain.Post, error) <span class="cov0" title="0">{
+        for _, p := range r.posts </span><span class="cov0" title="0">{
+                if p.ID == postID </span><span class="cov0" title="0">{
+                        return p, nil
+                }</span>
+        }
+
+        <span class="cov0" title="0">return domain.Post{}, errors.New("post with this id does not exist")</span>
+}
+
+func (r *PostRepo) GetActive(ctx context.Context) ([]domain.Post, error) <span class="cov0" title="0">{
+        var posts []domain.Post
+
+        for _, p := range r.posts </span><span class="cov0" title="0">{
+                if !p.IsArchived </span><span class="cov0" title="0">{
+                        posts = append(posts, p)
+                }</span>
+        }
+
+        <span class="cov0" title="0">return posts, nil</span>
+}
+
+func (r *PostRepo) GetArchived(ctx context.Context) ([]domain.Post, error) <span class="cov0" title="0">{
+        var posts []domain.Post
+
+        for _, p := range r.posts </span><span class="cov0" title="0">{
+                if p.IsArchived </span><span class="cov0" title="0">{
+                        posts = append(posts, p)
+                }</span>
+        }
+
+        <span class="cov0" title="0">return posts, nil</span>
+}
+
+func (r *PostRepo) DeleteByID(ctx context.Context, postID string) error <span class="cov0" title="0">{
+        return nil
+}</span>
+
+func (r *PostRepo) ArchivePost(ctx context.Context, postID string) error <span class="cov0" title="0">{
+        return nil
+}</span>
+
+func (r *PostRepo) GetExpiredPosts(ctx context.Context) ([]domain.Post, error) <span class="cov0" title="0">{
+        return []domain.Post{}, nil
+}</span>
+
+func (r *PostRepo) Update(ctx context.Context, post domain.Post) (domain.Post, error) <span class="cov0" title="0">{
+        return domain.Post{}, nil
+}</span>
+</pre>
+		
+		<pre class="file" id="file9" style="display: none">package cache
+
+import (
+        "1337b04rd/internal/core/domain"
+        "context"
+        "errors"
+)
+
+type repo struct {
+        users []domain.User
+}
+
+func NewUserRepo(users []domain.User) *repo <span class="cov0" title="0">{
+        return &amp;repo{
+                users: users,
+        }
+}</span>
+
+func (r *repo) Create(ctx context.Context, user domain.User) (domain.User, error) <span class="cov0" title="0">{
+        r.users = append(r.users, user)
+
+        return user, nil
+}</span>
+
+func (r *repo) GetBySessionID(ctx context.Context, sessionID string) (domain.User, error) <span class="cov0" title="0">{
+        for _, u := range r.users </span><span class="cov0" title="0">{
+                if u.SessionID == sessionID </span><span class="cov0" title="0">{
+                        return u, nil
+                }</span>
+        }
+
+        <span class="cov0" title="0">return domain.User{}, errors.New("user with this session id does not exist")</span>
+}
+
+func (r *repo) Update(ctx context.Context, user domain.User) error <span class="cov0" title="0">{
+
+        return nil
+}</span>
+
+func (r *repo) Delete(ctx context.Context, sessionID string) error <span class="cov0" title="0">{
+
+        return nil
+}</span>
+
+func (r *repo) CleanupExpired(ctx context.Context) error <span class="cov0" title="0">{
+
+        return nil
+}</span>
+
+func (r *repo) GetUsersByPostID(ctx context.Context, postID string) ([]domain.User, error) <span class="cov0" title="0">{
+
+        var users []domain.User
+
+        return users, nil
+}</span>
+
+func (r *repo) GetAvatarUsage(ctx context.Context) (map[int]int, error) <span class="cov0" title="0">{
+        avatarUsage := make(map[int]int)
+
+        return avatarUsage, nil
+}</span>
+</pre>
+		
+		<pre class="file" id="file10" style="display: none">package postgres
+
+import (
+        "1337b04rd/internal/core/domain"
+        "context"
+        "database/sql"
+        "fmt"
+        "log"
+        "time"
+)
+
+type CommentRepo struct {
+        db *sql.DB
+}
+
+func NewCommentRepo(db *sql.DB) *CommentRepo <span class="cov0" title="0">{
+        return &amp;CommentRepo{
+                db: db,
+        }
+}</span>
+
+func (r *CommentRepo) Create(ctx context.Context, comment domain.Comment) (domain.Comment, error) <span class="cov0" title="0">{
+        query := `
+        INSERT INTO comment (post_id, parent_comment_id, user_session_id, content, image_url, created_at, display_name, avatar_url)
+        VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
+        RETURNING id`
+
+        err := r.db.QueryRowContext(
+                ctx,
+                query,
+                comment.PostID,
+                comment.ParentCommentID,
+                comment.UserSessionID,
+                comment.Content,
+                comment.ImageURL,
+                comment.CreatedAt,
+                comment.DisplayName,
+                comment.AvatarURL,
+        ).Scan(&amp;comment.ID)
+        if err != nil </span><span class="cov0" title="0">{
+                return domain.Comment{}, fmt.Errorf("failed to insert comment data: %w", err)
+        }</span>
+
+        <span class="cov0" title="0">return comment, nil</span>
+}
+
+func (r *CommentRepo) GetByPostID(ctx context.Context, postID int) ([]domain.Comment, error) <span class="cov0" title="0">{
+        log.Printf("Fetching comments for post ID: %d", postID)
+
+        rows, err := r.db.QueryContext(ctx,
+                `SELECT id, post_id, parent_comment_id, user_session_id, content, image_url, created_at, display_name, avatar_url
+                FROM comment
+                WHERE post_id = $1
+                ORDER BY created_at ASC
+                `, postID,
+        )
+        if err != nil </span><span class="cov0" title="0">{
+                return nil, err
+        }</span>
+        <span class="cov0" title="0">defer rows.Close()
+
+        var comments []domain.Comment
+        for rows.Next() </span><span class="cov0" title="0">{
+                var comment domain.Comment
+                if err := rows.Scan(
+                        &amp;comment.ID, &amp;comment.PostID, &amp;comment.ParentCommentID, &amp;comment.UserSessionID, &amp;comment.Content, &amp;comment.ImageURL, &amp;comment.CreatedAt, &amp;comment.DisplayName, &amp;comment.AvatarURL,
+                ); err != nil </span><span class="cov0" title="0">{
+                        return nil, err
+                }</span>
+                <span class="cov0" title="0">comments = append(comments, comment)</span>
+        }
+
+        <span class="cov0" title="0">if err := rows.Err(); err != nil </span><span class="cov0" title="0">{
+                return nil, err
+        }</span>
+
+        <span class="cov0" title="0">return comments, nil</span>
+}
+
+func (r *CommentRepo) GetByID(ctx context.Context, commentID string) (domain.Comment, error) <span class="cov0" title="0">{
+        return domain.Comment{}, nil
+}</span>
+
+func (r *CommentRepo) DeleteByID(ctx context.Context, commentID string) error <span class="cov0" title="0">{
+        return nil
+}</span>
+
+func (r *CommentRepo) DeleteByPostID(ctx context.Context, postID string) error <span class="cov0" title="0">{
+        return nil
+}</span>
+
+func (r *CommentRepo) GetLatestCommentTime(ctx context.Context, postID string) (time.Time, error) <span class="cov0" title="0">{
+        return time.Time{}, nil
+}</span>
+</pre>
+		
+		<pre class="file" id="file11" style="display: none">package postgres
+
+import (
+        "1337b04rd/internal/core/domain"
+        "context"
+        "database/sql"
+        "fmt"
+)
+
+type PostRepo struct {
+        db *sql.DB
+}
+
+func NewpostRepo(db *sql.DB) *PostRepo <span class="cov0" title="0">{
+        return &amp;PostRepo{
+                db: db,
+        }
+}</span>
+
+func (r *PostRepo) Create(ctx context.Context, post domain.Post) (domain.Post, error) <span class="cov0" title="0">{
+        query := `
+        INSERT INTO post (title, content, image_url, user_session_id, created_at, is_archived, archived_at)
+        VALUES ($1, $2, $3, $4, $5, $6, $7)
+        RETURNING id`
+
+        err := r.db.QueryRowContext(
+                ctx,
+                query,
+                post.Title,
+                post.Content,
+                post.ImageURL,
+                post.UserSessionID,
+                post.CreatedAt,
+                post.IsArchived,
+                post.ArchivedAt,
+        ).Scan(&amp;post.ID)
+        if err != nil </span><span class="cov0" title="0">{
+                return domain.Post{}, fmt.Errorf("failed to insert post data: %w", err)
+        }</span>
+
+        <span class="cov0" title="0">return post, nil</span>
+}
+
+func (r *PostRepo) GetByID(ctx context.Context, postID int) (domain.Post, error) <span class="cov0" title="0">{
+        rows := r.db.QueryRowContext(ctx,
+                `SELECT id, title, content, image_url, user_session_id, created_at, is_archived, archived_at
+        FROM post
+        WHERE id = $1`, postID)
+
+        var post domain.Post
+        err := rows.Scan(
+                &amp;post.ID, &amp;post.Title, &amp;post.Content, &amp;post.ImageURL, &amp;post.UserSessionID, &amp;post.CreatedAt, &amp;post.IsArchived, &amp;post.ArchivedAt)
+        if err != nil </span><span class="cov0" title="0">{
+                return domain.Post{}, nil
+        }</span>
+
+        <span class="cov0" title="0">return post, nil</span>
+}
+
+func (r *PostRepo) GetActive(ctx context.Context) ([]domain.Post, error) <span class="cov0" title="0">{
+        query := `
+        SELECT id, title, content, image_url, user_session_id, created_at, is_archived, archived_at
+        FROM post
+        WHERE is_archived = false
+        ORDER BY created_at DESC`
+
+        rows, err := r.db.QueryContext(ctx, query)
+        if err != nil </span><span class="cov0" title="0">{
+                return nil, err
+        }</span>
+        <span class="cov0" title="0">defer rows.Close()
+
+        var posts []domain.Post
+        for rows.Next() </span><span class="cov0" title="0">{
+                var p domain.Post
+                if err := rows.Scan(
+                        &amp;p.ID, &amp;p.Title, &amp;p.Content, &amp;p.ImageURL, &amp;p.UserSessionID, &amp;p.CreatedAt, &amp;p.IsArchived, &amp;p.ArchivedAt,
+                ); err != nil </span><span class="cov0" title="0">{
+                        return nil, err
+                }</span>
+                <span class="cov0" title="0">posts = append(posts, p)</span>
+        }
+        <span class="cov0" title="0">return posts, nil</span>
+}
+
+func (r *PostRepo) GetArchived(ctx context.Context) ([]domain.Post, error) <span class="cov0" title="0">{
+        query := `
+        SELECT id, title, content, image_url, user_session_id, created_at, is_archived, archived_at
+        FROM post
+        WHERE is_archived = true
+        ORDER BY created_at DESC`
+
+        rows, err := r.db.QueryContext(ctx, query)
+        if err != nil </span><span class="cov0" title="0">{
+                return nil, err
+        }</span>
+        <span class="cov0" title="0">defer rows.Close()
+
+        var posts []domain.Post
+        for rows.Next() </span><span class="cov0" title="0">{
+                var p domain.Post
+                if err := rows.Scan(
+                        &amp;p.ID, &amp;p.Title, &amp;p.Content, &amp;p.ImageURL, &amp;p.UserSessionID, &amp;p.CreatedAt, &amp;p.IsArchived, &amp;p.ArchivedAt,
+                ); err != nil </span><span class="cov0" title="0">{
+                        return nil, err
+                }</span>
+                <span class="cov0" title="0">posts = append(posts, p)</span>
+        }
+        <span class="cov0" title="0">return posts, nil</span>
+}
+
+func (r *PostRepo) DeleteByID(ctx context.Context, postID string) error <span class="cov0" title="0">{
+        return nil
+}</span>
+
+func (r *PostRepo) ArchivePost(ctx context.Context, postID string) error <span class="cov0" title="0">{
+        return nil
+}</span>
+
+func (r *PostRepo) GetExpiredPosts(ctx context.Context) ([]domain.Post, error) <span class="cov0" title="0">{
+        return []domain.Post{}, nil
+}</span>
+
+func (r *PostRepo) Update(ctx context.Context, post domain.Post) (domain.Post, error) <span class="cov0" title="0">{
+        query := `UPDATE post SET title = $1, content = $2, image_url = $3, is_archived = $4, archived_at = $5 WHERE id = $6 RETURNING id, title, content, image_url, user_session_id, created_at, is_archived, archived_at`
+
+        var updatedPost domain.Post
+        err := r.db.QueryRowContext(ctx, query, post.Title, post.Content, post.ImageURL, post.IsArchived, post.ArchivedAt, post.ID).Scan(
+                &amp;updatedPost.ID, &amp;updatedPost.Title, &amp;updatedPost.Content, &amp;updatedPost.ImageURL, &amp;updatedPost.UserSessionID, &amp;updatedPost.CreatedAt, &amp;updatedPost.IsArchived, &amp;updatedPost.ArchivedAt)
+        if err != nil </span><span class="cov0" title="0">{
+                return domain.Post{}, err
+        }</span>
+
+        <span class="cov0" title="0">return updatedPost, nil</span>
+}
+</pre>
+		
+		<pre class="file" id="file12" style="display: none">package postgres
+
+import (
+        "1337b04rd/internal/core/domain"
+        "context"
+        "database/sql"
+        "errors"
+        "fmt"
+        "log/slog"
+        "strconv"
+)
+
+type repo struct {
+        db     *sql.DB
+        logger *slog.Logger
+}
+
+func NewUserRepo(db *sql.DB, logger *slog.Logger) *repo <span class="cov0" title="0">{
+        return &amp;repo{
+                db:     db,
+                logger: logger,
+        }
+}</span>
+
+func (r *repo) Create(ctx context.Context, user domain.User) (domain.User, error) <span class="cov0" title="0">{
+        query := `
+        INSERT INTO users (session_id, avatar_id, avatar_url, display_name, created_at, expires_at)
+        VALUES ($1, $2, $3, $4, $5, $6)
+        RETURNING session_id`
+
+        err := r.db.QueryRowContext(
+                ctx,
+                query,
+                user.SessionID,
+                user.AvatarID,
+                user.AvatarURL,
+                user.DisplayName,
+                user.CreatedAt,
+                user.ExpiresAt,
+        ).Scan(&amp;user.SessionID)
+        if err != nil </span><span class="cov0" title="0">{
+                r.logger.Error("Failed to create user", "error", err)
+                return domain.User{}, fmt.Errorf("failed to create user: %w", err)
+        }</span>
+
+        <span class="cov0" title="0">return user, nil</span>
+}
+
+func (r *repo) GetBySessionID(ctx context.Context, sessionID string) (domain.User, error) <span class="cov0" title="0">{
+        query := `
+                SELECT session_id, avatar_id, avatar_url, display_name, created_at, expires_at
+                FROM users
+                WHERE session_id = $1`
+
+        var user domain.User
+        err := r.db.QueryRowContext(
+                ctx,
+                query,
+                sessionID,
+        ).Scan(
+                &amp;user.SessionID,
+                &amp;user.AvatarID,
+                &amp;user.AvatarURL,
+                &amp;user.DisplayName,
+                &amp;user.CreatedAt,
+                &amp;user.ExpiresAt,
+        )
+        if err != nil </span><span class="cov0" title="0">{
+                if errors.Is(err, sql.ErrNoRows) </span><span class="cov0" title="0">{
+                        return domain.User{}, fmt.Errorf("user with session ID %s not found", sessionID)
+                }</span>
+                <span class="cov0" title="0">r.logger.Error("Failed to get user by session ID", "sessionID", sessionID, "error", err)
+                return domain.User{}, fmt.Errorf("failed to get user: %w", err)</span>
+        }
+        <span class="cov0" title="0">return user, nil</span>
+}
+
+func (r *repo) Update(ctx context.Context, user domain.User) error <span class="cov0" title="0">{
+        query := `
+                UPDATE users
+                SET avatar_id = $1, avatar_url = $2, display_name = $3, expires_at = $4
+                WHERE session_id = $5`
+
+        res, err := r.db.ExecContext(
+                ctx,
+                query,
+                user.AvatarID,
+                user.AvatarURL,
+                user.DisplayName,
+                user.ExpiresAt,
+                user.SessionID,
+        )
+        if err != nil </span><span class="cov0" title="0">{
+                r.logger.Error("Failed to update user", "sessionID", user.SessionID, "error", err)
+                return fmt.Errorf("failed to update user: %w", err)
+        }</span>
+
+        <span class="cov0" title="0">rowsAffected, err := res.RowsAffected()
+        if err != nil </span><span class="cov0" title="0">{
+                return fmt.Errorf("failed to get affected rows: %w", err)
+        }</span>
+
+        <span class="cov0" title="0">if rowsAffected == 0 </span><span class="cov0" title="0">{
+                return fmt.Errorf("user with session ID %s not found", user.SessionID)
+        }</span>
+
+        <span class="cov0" title="0">return nil</span>
+}
+
+func (r *repo) Delete(ctx context.Context, sessionID string) error <span class="cov0" title="0">{
+        query := `DELETE FROM users WHERE session_id = $1`
+
+        res, err := r.db.ExecContext(ctx, query, sessionID)
+        if err != nil </span><span class="cov0" title="0">{
+                r.logger.Error("Failed to delete user", "sessionID", sessionID, "error", err)
+                return fmt.Errorf("failed to delete user: %w", err)
+        }</span>
+
+        <span class="cov0" title="0">rowsAffected, err := res.RowsAffected()
+        if err != nil </span><span class="cov0" title="0">{
+                return fmt.Errorf("failed to get affected rows: %w", err)
+        }</span>
+
+        <span class="cov0" title="0">if rowsAffected == 0 </span><span class="cov0" title="0">{
+                return fmt.Errorf("user with session ID %s not found", sessionID)
+        }</span>
+
+        <span class="cov0" title="0">return nil</span>
+}
+
+func (r *repo) CleanupExpired(ctx context.Context) error <span class="cov0" title="0">{
+        query := `DELETE FROM users WHERE expires_at &lt; NOW()`
+
+        res, err := r.db.ExecContext(ctx, query)
+        if err != nil </span><span class="cov0" title="0">{
+                r.logger.Error("Failed to cleanup expired users", "error", err)
+                return fmt.Errorf("failed to cleanup expired users: %w", err)
+        }</span>
+
+        <span class="cov0" title="0">rowsAffected, err := res.RowsAffected()
+        if err != nil </span><span class="cov0" title="0">{
+                return fmt.Errorf("failed to get affected rows: %w", err)
+        }</span>
+
+        <span class="cov0" title="0">r.logger.Info("Cleaned up expired user sessions", "count", rowsAffected)
+        return nil</span>
+}
+
+func (r *repo) GetUsersByPostID(ctx context.Context, postID string) ([]domain.User, error) <span class="cov0" title="0">{
+        postIDInt, err := strconv.Atoi(postID)
+        if err != nil </span><span class="cov0" title="0">{
+                r.logger.Error("Invalid post ID format", "postID", postID, "error", err)
+                return nil, fmt.Errorf("invalid post ID format: %w", err)
+        }</span>
+
+        <span class="cov0" title="0">query := `
+        SELECT DISTINCT u.session_id, u.avatar_id, u.avatar_url, u.display_name, u.created_at, u.expires_at
+        FROM users u
+        JOIN (
+                SELECT user_session_id FROM post WHERE id = $1
+                UNION
+                SELECT user_session_id FROM comment WHERE post_id = $1
+        ) participants ON u.session_id = participants.user_session_id
+        `
+
+        rows, err := r.db.QueryContext(ctx, query, postIDInt)
+        if err != nil </span><span class="cov0" title="0">{
+                r.logger.Error("Failed to get users by post ID", "postID", postID, "error", err)
+                return nil, fmt.Errorf("failed to get users by post ID: %w", err)
+        }</span>
+        <span class="cov0" title="0">defer rows.Close()
+
+        var users []domain.User
+        for rows.Next() </span><span class="cov0" title="0">{
+                var user domain.User
+                if err := rows.Scan(
+                        &amp;user.SessionID,
+                        &amp;user.AvatarID,
+                        &amp;user.AvatarURL,
+                        &amp;user.DisplayName,
+                        &amp;user.CreatedAt,
+                        &amp;user.ExpiresAt,
+                ); err != nil </span><span class="cov0" title="0">{
+                        r.logger.Error("Failed to scan user row", "error", err)
+                        return nil, fmt.Errorf("failed to scan user row: %w", err)
+                }</span>
+                <span class="cov0" title="0">users = append(users, user)</span>
+        }
+
+        <span class="cov0" title="0">if err := rows.Err(); err != nil </span><span class="cov0" title="0">{
+                return nil, fmt.Errorf("error iterating user rows: %w", err)
+        }</span>
+
+        <span class="cov0" title="0">return users, nil</span>
+}
+
+func (r *repo) GetAvatarUsage(ctx context.Context) (map[int]int, error) <span class="cov0" title="0">{
+        query := `
+        SELECT avatar_id, COUNT(*)
+        FROM users
+        GROUP BY avatar_id
+`
+
+        rows, err := r.db.QueryContext(ctx, query)
+        if err != nil </span><span class="cov0" title="0">{
+                r.logger.Error("Failed to get avatar usage", "error", err)
+                return nil, fmt.Errorf("failed to get avatar usage: %w", err)
+        }</span>
+        <span class="cov0" title="0">defer rows.Close()
+
+        avatarUsage := make(map[int]int)
+        for rows.Next() </span><span class="cov0" title="0">{
+                var avatarID int
+                var count int
+                if err := rows.Scan(&amp;avatarID, &amp;count); err != nil </span><span class="cov0" title="0">{
+                        r.logger.Error("Failed to scan avatar usage row", "error", err)
+                        return nil, fmt.Errorf("failed to scan avatar usage row: %w", err)
+                }</span>
+                <span class="cov0" title="0">avatarUsage[avatarID] = count</span>
+        }
+
+        <span class="cov0" title="0">if err := rows.Err(); err != nil </span><span class="cov0" title="0">{
+                return nil, fmt.Errorf("error iterating avatar usage rows: %w", err)
+        }</span>
+
+        <span class="cov0" title="0">return avatarUsage, nil</span>
+}
+</pre>
+		
+		<pre class="file" id="file13" style="display: none">package storage
+
+import (
+        "bytes"
+        "context"
+        "errors"
+        "fmt"
+        "io"
+        "net/http"
+        "strings"
+)
+
+type S3Storage struct {
+        endpoint   string
+        bucketName string
+}
+
+func NewS3Storage(endpoint, bucketName string) *S3Storage <span class="cov0" title="0">{
+        return &amp;S3Storage{
+                endpoint:   endpoint,
+                bucketName: bucketName,
+        }
+}</span>
+
+func (s *S3Storage) Upload(ctx context.Context, objectKey string, data []byte, contentType string) (string, error) <span class="cov0" title="0">{
+        if len(data) &gt; 5*1024*1024 </span><span class="cov0" title="0">{
+                return "", errors.New("file is too large")
+        }</span>
+
+        <span class="cov0" title="0">url := fmt.Sprintf("%s/%s/%s", s.endpoint, s.bucketName, objectKey)
+
+        req, err := http.NewRequestWithContext(ctx, http.MethodPut, url, bytes.NewReader(data))
+        if err != nil </span><span class="cov0" title="0">{
+                return "", nil
+        }</span>
+
+        <span class="cov0" title="0">req.Header.Set("Content-type", contentType)
+
+        resp, err := http.DefaultClient.Do(req)
+        if err != nil </span><span class="cov0" title="0">{
+                return "", nil
+        }</span>
+        <span class="cov0" title="0">defer resp.Body.Close()
+
+        if resp.StatusCode != http.StatusOK </span><span class="cov0" title="0">{
+                body, _ := io.ReadAll(resp.Body)
+                return "", fmt.Errorf("upload failed: %s", string(body))
+        }</span>
+
+        <span class="cov0" title="0">updatedURL := strings.Replace(url, "http://minio:9000", "http://localhost:9000", 1)
+
+        return updatedURL, nil</span>
+}
+
+func (s *S3Storage) Delete(ctx context.Context, objectKey string) error <span class="cov0" title="0">{
+        url := fmt.Sprintf("%s/%s/%s", s.endpoint, s.bucketName, objectKey)
+
+        req, err := http.NewRequestWithContext(ctx, http.MethodDelete, url, nil)
+        if err != nil </span><span class="cov0" title="0">{
+                return err
+        }</span>
+
+        <span class="cov0" title="0">resp, err := http.DefaultClient.Do(req)
+        if err != nil </span><span class="cov0" title="0">{
+                return err
+        }</span>
+        <span class="cov0" title="0">defer resp.Body.Close()
+
+        if resp.StatusCode != http.StatusNoContent </span><span class="cov0" title="0">{
+                body, _ := io.ReadAll(resp.Body)
+                return fmt.Errorf("delete failed: %s", string(body))
+        }</span>
+        <span class="cov0" title="0">return nil</span>
+}
+</pre>
+		
+		<pre class="file" id="file14" style="display: none">// internal/config/config.go
+package config
+
+import (
+        "os"
+)
+
+type Config struct {
+        // Database configuration
+        DBHost     string
+        DBUser     string
+        DBPassword string
+        DBName     string
+        DBPort     string
+
+        // S3 configuration
+        S3Endpoint       string
+        S3AccessKey      string
+        S3SecretKey      string
+        S3BucketPosts    string
+        S3BucketComments string
+}
+
+func LoadConfig() Config <span class="cov0" title="0">{
+        return Config{
+                // Database config
+                DBHost:     GetEnv("DB_HOST", "localhost"),
+                DBUser:     GetEnv("DB_USER", "hackerboard"),
+                DBPassword: GetEnv("DB_PASSWORD", "hackerboard"),
+                DBName:     GetEnv("DB_NAME", "leet_board"),
+                DBPort:     GetEnv("DB_PORT", "5432"),
+
+                // S3 config
+                S3Endpoint:       GetEnv("S3_ENDPOINT", "http://localhost:9000"),
+                S3AccessKey:      GetEnv("S3_ACCESS_KEY", "minioadmin"),
+                S3SecretKey:      GetEnv("S3_SECRET_KEY", "minioadmin"),
+                S3BucketPosts:    GetEnv("S3_BUCKET_POSTS", "posts"),
+                S3BucketComments: GetEnv("S3_BUCKET_COMMENTS", "comments"),
+        }
+}</span>
+
+func GetEnv(key, defaultValue string) string <span class="cov0" title="0">{
+        value := os.Getenv(key)
+        if value == "" </span><span class="cov0" title="0">{
+                return defaultValue
+        }</span>
+        <span class="cov0" title="0">return value</span>
+}
+</pre>
+		
+		<pre class="file" id="file15" style="display: none">package config
+
+import (
+        "database/sql"
+        "fmt"
+        "log"
+
+        _ "github.com/lib/pq"
+)
+
+func ConnectPostgres() *sql.DB <span class="cov0" title="0">{
+        config := LoadConfig()
+
+        if config.DBHost == "" || config.DBPort == "" || config.DBUser == "" || config.DBPassword == "" || config.DBName == "" </span><span class="cov0" title="0">{
+                log.Fatal("Database configuration environment variables are not fully set")
+        }</span>
+
+        <span class="cov0" title="0">psqlInfo := fmt.Sprintf("host=%s port=%s user=%s password=%s dbname=%s sslmode=disable",
+                config.DBHost, config.DBPort, config.DBUser, config.DBPassword, config.DBName)
+
+        db, err := sql.Open("postgres", psqlInfo)
+        if err != nil </span><span class="cov0" title="0">{
+                log.Fatalf("Failed to open DB connection: %v", err)
+        }</span>
+
+        <span class="cov0" title="0">if err := db.Ping(); err != nil </span><span class="cov0" title="0">{
+                log.Fatalf("Unable to reach DB: %v", err)
+        }</span>
+
+        <span class="cov0" title="0">log.Println("✅ Connected to PostgreSQL")
+        return db</span>
+}
+</pre>
+		
+		<pre class="file" id="file16" style="display: none">package config
+
+import (
+        "1337b04rd/internal/adapters/http/handlers"
+        "1337b04rd/internal/adapters/middleware"
+        "1337b04rd/internal/core/ports"
+        "net/http"
+)
+
+func SetupRoutes(mux *http.ServeMux, pageHandler *handlers.PageHandler, userHandler *handlers.UserHandler, postHandler *handlers.PostHandler, commentHandler *handlers.CommentHandler, userService ports.UserService) <span class="cov0" title="0">{
+
+        sessionMiddleware := middleware.SessionMiddleware(userService)
+
+        // HTML pages
+        mux.Handle("/", sessionMiddleware(http.HandlerFunc(pageHandler.ShowCatalog)))
+        mux.Handle("/archive", sessionMiddleware(http.HandlerFunc(pageHandler.ShowArchive)))
+        mux.Handle("/post/", sessionMiddleware(http.HandlerFunc(pageHandler.ShowPost)))
+        mux.Handle("/archive-post/", sessionMiddleware(http.HandlerFunc(pageHandler.ShowArchivePost)))
+        mux.Handle("/create", sessionMiddleware(http.HandlerFunc(pageHandler.ShowCreatePostPage)))
+        mux.Handle("/settings", sessionMiddleware(http.HandlerFunc(pageHandler.ShowSettingsPage)))
+        mux.Handle("/error", sessionMiddleware(http.HandlerFunc(pageHandler.ShowErrorPage)))
+
+        // API endpoints
+        mux.Handle("/api/session/create", http.HandlerFunc(userHandler.CreateSession)) // No middleware for explicit session creation
+        mux.Handle("/api/post/create", sessionMiddleware(http.HandlerFunc(postHandler.Create)))
+        mux.Handle("/api/comment/create", sessionMiddleware(http.HandlerFunc(commentHandler.AddComment)))
+        mux.Handle("/api/settings/update", sessionMiddleware(http.HandlerFunc(pageHandler.UpdateSettings)))
+        // mux.HandleFunc("/api/comment/add", commentHandler.AddComment)
+        // mux.HandleFunc("/api/user/update-name", userHandler.UpdateName)
+
+        mux.Handle("/static/", http.StripPrefix("/static/", http.FileServer(http.Dir("internal/adapters/http/templates/static"))))
+}</span>
+</pre>
+		
+		<pre class="file" id="file17" style="display: none">package domain
+
+type Error struct {
+        // Code    int    `json:"code"`
+        Message string `json:"message"`
+}
+
+func NewError(message string) *Error <span class="cov0" title="0">{
+        return &amp;Error{
+                // Code:    code,
+                Message: message,
+        }
+}</span>
+</pre>
+		
+		<pre class="file" id="file18" style="display: none">package domain
+
+import (
+        "time"
+)
+
+type User struct {
+        ID          int       `json:"id"`
+        SessionID   string    `json:"session_id"`
+        AvatarID    int       `json:"avatar_id"`
+        AvatarURL   string    `json:"avatar_url"`
+        DisplayName string    `json:"display_name"`
+        CreatedAt   time.Time `json:"created_at"`
+        ExpiresAt   time.Time `json:"expires_at"`
+}
+
+type Avatar struct {
+        ID   int    `json:"id"`
+        Name string `json:"name"`
+        URL  string `json:"url"`
+}
+
+func NewUser(sessionId string, AvatarID int, AvatarURL string, displayName string, createdAt, expiresAt time.Time) *User <span class="cov0" title="0">{
+        return &amp;User{
+                SessionID:   sessionId,
+                AvatarID:    AvatarID,
+                AvatarURL:   AvatarURL,
+                DisplayName: displayName,
+                CreatedAt:   createdAt,
+                ExpiresAt:   expiresAt,
+        }
+}</span>
+</pre>
+		
+		<pre class="file" id="file19" style="display: none">package services
+
+import (
+        "1337b04rd/internal/core/domain"
+        "1337b04rd/internal/core/ports"
+        "context"
+        "errors"
+        "fmt"
+        "log"
+        "time"
+)
+
+type PostService struct {
+        postRepo ports.PostRepo
+}
+
+func NewPostService(postRepo ports.PostRepo) *PostService <span class="cov0" title="0">{
+        return &amp;PostService{
+                postRepo: postRepo,
+        }
+}</span>
+
+func (s *PostService) Create(ctx context.Context, post domain.Post) (domain.Post, error) <span class="cov0" title="0">{
+        if post.Title == "" || post.Content == "" </span><span class="cov0" title="0">{
+                return domain.Post{}, errors.New("title and content are required")
+        }</span>
+
+        <span class="cov0" title="0">post.CreatedAt = time.Now().UTC()
+
+        newPost, err := s.postRepo.Create(ctx, post)
+        if err != nil </span><span class="cov0" title="0">{
+                return domain.Post{}, fmt.Errorf("could not create post: %w", err)
+        }</span>
+
+        <span class="cov0" title="0">return newPost, nil</span>
+}
+
+func (s *PostService) GetPostByID(ctx context.Context, postID int) (domain.Post, error) <span class="cov0" title="0">{
+        return s.postRepo.GetByID(ctx, postID)
+}</span>
+
+func (s *PostService) GetActive(ctx context.Context) ([]domain.Post, error) <span class="cov0" title="0">{
+        return s.postRepo.GetActive(ctx)
+}</span>
+
+func (s *PostService) GetArchived(ctx context.Context) ([]domain.Post, error) <span class="cov0" title="0">{
+        return s.postRepo.GetArchived(ctx)
+}</span>
+
+func (s *PostService) DeletePost(ctx context.Context, postID string) error <span class="cov0" title="0">{
+        return nil
+}</span>
+
+func (s *PostService) StartArchiveWorker(ctx context.Context) <span class="cov0" title="0">{
+        ticker := time.NewTicker(1 * time.Minute)
+
+        go func() </span><span class="cov0" title="0">{
+                for </span><span class="cov0" title="0">{
+                        select </span>{
+                        case &lt;-ticker.C:<span class="cov0" title="0">
+                                s.archiveOldPosts(ctx)</span>
+                        case &lt;-ctx.Done():<span class="cov0" title="0">
+                                ticker.Stop()
+                                return</span>
+                        }
+                }
+        }()
+}
+
+func (s *PostService) archiveOldPosts(ctx context.Context) <span class="cov0" title="0">{
+        posts, err := s.postRepo.GetActive(ctx)
+        if err != nil </span><span class="cov0" title="0">{
+                return
+        }</span>
+
+        <span class="cov0" title="0">now := time.Now()
+
+        for _, post := range posts </span><span class="cov0" title="0">{
+                if post.IsArchived </span><span class="cov0" title="0">{
+                        continue</span>
+                }
+
+                <span class="cov0" title="0">latest := post.CreatedAt
+                for _, comment := range post.Comments </span><span class="cov0" title="0">{
+                        if comment.CreatedAt.After(latest) </span><span class="cov0" title="0">{
+                                latest = comment.CreatedAt
+                        }</span>
+                }
+
+                <span class="cov0" title="0">noComments := len(post.Comments) == 0
+                if (noComments &amp;&amp; now.Sub(post.CreatedAt) &gt;= 1*time.Minute) ||
+                        (!noComments &amp;&amp; now.Sub(latest) &gt;= 2*time.Minute) </span><span class="cov0" title="0">{
+                        post.IsArchived = true
+                        post.ArchivedAt = &amp;now
+                        updatedPost, err := s.postRepo.Update(ctx, post)
+                        if err != nil </span><span class="cov0" title="0">{
+                                log.Println("failde to update post", err)
+                                return
+                        }</span>
+
+                        <span class="cov0" title="0">log.Printf("Post %d archived successfully: %v", updatedPost.ID, updatedPost)</span>
+                }
+        }
+}
+</pre>
+		
+		<pre class="file" id="file20" style="display: none">package services
+
+import (
+        "1337b04rd/internal/core/domain"
+        "1337b04rd/internal/core/ports"
+        "context"
+)
+
+type CommentService struct {
+        commentRepo ports.CommentRepo
+}
+
+func NewCommentService(commentRepo ports.CommentRepo) *CommentService <span class="cov0" title="0">{
+        return &amp;CommentService{
+                commentRepo: commentRepo,
+        }
+}</span>
+
+func (s *CommentService) CreateComment(ctx context.Context, comment domain.Comment) (domain.Comment, error) <span class="cov0" title="0">{
+        return s.commentRepo.Create(ctx, comment)
+}</span>
+
+func (s *CommentService) GetCommentsByPostID(ctx context.Context, postID int) ([]domain.Comment, error) <span class="cov0" title="0">{
+        return s.commentRepo.GetByPostID(ctx, postID)
+}</span>
+
+func (s *CommentService) DeleteCommentsByPostID(ctx context.Context, postID string) error <span class="cov0" title="0">{
+        return nil
+}</span>
+</pre>
+		
+		<pre class="file" id="file21" style="display: none">package services
+
+import "1337b04rd/internal/core/domain"
+
+type CommentThread struct {
+        Comment domain.Comment
+        Replies []*CommentThread
+}
+
+func BuildCommentTree(comments []domain.Comment) []*CommentThread <span class="cov0" title="0">{
+        commentMap := make(map[int]*CommentThread)
+        var roots []*CommentThread
+
+        for _, c := range comments </span><span class="cov0" title="0">{
+                commentMap[c.ID] = &amp;CommentThread{
+                        Comment: c,
+                }
+        }</span>
+
+        <span class="cov0" title="0">for _, ct := range commentMap </span><span class="cov0" title="0">{
+                if ct.Comment.ParentCommentID != nil </span><span class="cov0" title="0">{
+                        parent, ok := commentMap[*ct.Comment.ParentCommentID]
+                        if ok </span><span class="cov0" title="0">{
+                                parent.Replies = append(parent.Replies, ct)
+                        }</span>
+                } else<span class="cov0" title="0"> {
+                        roots = append(roots, ct)
+                }</span>
+        }
+        <span class="cov0" title="0">return roots</span>
+}
+</pre>
+		
+		<pre class="file" id="file22" style="display: none">package services
+
+import (
+        "1337b04rd/internal/core/domain"
+        "1337b04rd/internal/core/ports"
+        "context"
+        "crypto/rand"
+        "encoding/base64"
+        "encoding/json"
+        "errors"
+        "fmt"
+        "log"
+        "log/slog"
+        "net/http"
+        "time"
+)
+
+const (
+        rickAndMortyAPIBaseURL = "https://rickandmortyapi.com/api"
+        sessionDuration        = 7 * 24 * time.Hour // 1 week
+)
+
+type RickAndMortyCharacter struct {
+        ID      int    `json:"id"`
+        Name    string `json:"name"`
+        Image   string `json:"image"`
+        Status  string `json:"status"`
+        Species string `json:"species"`
+}
+
+type RickAndMortyResponse struct {
+        Info struct {
+                Count int `json:"count"`
+        } `json:"info"`
+        Results []RickAndMortyCharacter `json:"results"`
+}
+
+type UserService struct {
+        userRepo     ports.UserRepo
+        httpClient   *http.Client
+        logger       *slog.Logger
+        totalAvatars int
+}
+
+func NewUserService(userRepo ports.UserRepo, logger *slog.Logger) *UserService <span class="cov0" title="0">{
+        return &amp;UserService{
+                userRepo:   userRepo,
+                httpClient: &amp;http.Client{Timeout: 10 * time.Second},
+                logger:     logger,
+        }
+}</span>
+
+func (s *UserService) CreateUser(ctx context.Context, customDisplayName *string) (domain.User, error) <span class="cov0" title="0">{
+        sessionID, err := generateSessionID()
+        if err != nil </span><span class="cov0" title="0">{
+                return domain.User{}, fmt.Errorf("failed to generate session ID: %w", err)
+        }</span>
+
+        <span class="cov0" title="0">avatar, err := s.GetRickAndMortyAvatar(ctx)
+        if err != nil </span><span class="cov0" title="0">{
+                return domain.User{}, fmt.Errorf("failed to get avatar: %w", err)
+        }</span>
+
+        <span class="cov0" title="0">now := time.Now()
+        expiresAt := now.Add(sessionDuration)
+
+        var displayName string
+        if customDisplayName != nil &amp;&amp; *customDisplayName != "" </span><span class="cov0" title="0">{
+                displayName = *customDisplayName
+        }</span> else<span class="cov0" title="0"> {
+                displayName = avatar.Name
+        }</span>
+
+        <span class="cov0" title="0">user := domain.NewUser(
+                sessionID,
+                avatar.ID,
+                avatar.URL,
+                displayName,
+                now,
+                expiresAt,
+        )
+
+        createdUser, err := s.userRepo.Create(ctx, *user)
+        if err != nil </span><span class="cov0" title="0">{
+                return domain.User{}, fmt.Errorf("failed to store user: %w", err)
+        }</span>
+
+        <span class="cov0" title="0">return createdUser, nil</span>
+}
+
+func (s *UserService) GetUser(ctx context.Context, sessionID string) (domain.User, error) <span class="cov0" title="0">{
+        user, err := s.userRepo.GetBySessionID(ctx, sessionID)
+        if err != nil </span><span class="cov0" title="0">{
+                log.Printf("GetUser: sessionID not found: %s", sessionID)
+                return domain.User{}, err
+        }</span>
+
+        // log.Printf("GetUser: sessionID=%s, now=%v, expiresAt=%v", sessionID, user.CreatedAt, user.ExpiresAt)
+
+        <span class="cov0" title="0">if user.ExpiresAt.Before(time.Now()) </span><span class="cov0" title="0">{
+                log.Printf("GetUser: session expired")
+                return domain.User{}, errors.New("session expired")
+        }</span>
+
+        <span class="cov0" title="0">return user, nil</span>
+}
+
+func (s *UserService) UpdateCustomName(ctx context.Context, sessionID string, customName string) error <span class="cov0" title="0">{
+        user, err := s.GetUser(ctx, sessionID)
+        if err != nil </span><span class="cov0" title="0">{
+                return err
+        }</span>
+
+        <span class="cov0" title="0">user.DisplayName = customName
+
+        if err := s.userRepo.Update(ctx, user); err != nil </span><span class="cov0" title="0">{
+                return fmt.Errorf("failed to update user: %w", err)
+        }</span>
+
+        <span class="cov0" title="0">return nil</span>
+}
+
+func (s *UserService) RefreshSession(ctx context.Context, sessionID string) error <span class="cov0" title="0">{
+        user, err := s.GetUser(ctx, sessionID)
+        if err != nil </span><span class="cov0" title="0">{
+                return err
+        }</span>
+
+        <span class="cov0" title="0">user.ExpiresAt = time.Now().Add(sessionDuration)
+
+        if err := s.userRepo.Update(ctx, user); err != nil </span><span class="cov0" title="0">{
+                return fmt.Errorf("failed to update user: %w", err)
+        }</span>
+
+        <span class="cov0" title="0">return nil</span>
+}
+
+func (s *UserService) GetUserAvatarForPost(ctx context.Context, sessionID string, postID string) (domain.User, error) <span class="cov0" title="0">{
+        user, err := s.GetUser(ctx, sessionID)
+        if err != nil </span><span class="cov0" title="0">{
+                return domain.User{}, err
+        }</span>
+
+        <span class="cov0" title="0">usersInPost, err := s.userRepo.GetUsersByPostID(ctx, postID)
+        if err != nil </span><span class="cov0" title="0">{
+                return domain.User{}, fmt.Errorf("failed to get users in post: %w", err)
+        }</span>
+
+        <span class="cov0" title="0">for _, u := range usersInPost </span><span class="cov0" title="0">{
+                if u.SessionID == sessionID </span><span class="cov0" title="0">{
+                        return user, nil
+                }</span>
+        }
+
+        <span class="cov0" title="0">usedAvatars := make(map[int]bool)
+        for _, u := range usersInPost </span><span class="cov0" title="0">{
+                usedAvatars[u.AvatarID] = true
+        }</span>
+
+        <span class="cov0" title="0">if !usedAvatars[user.AvatarID] </span><span class="cov0" title="0">{
+                return user, nil
+        }</span>
+
+        <span class="cov0" title="0">totalAvatars, err := s.getTotalAvatarCount(ctx)
+        if err != nil </span><span class="cov0" title="0">{
+                s.logger.Error("Failed to get total avatar count, using default", "error", err)
+                totalAvatars = 82
+        }</span>
+
+        <span class="cov0" title="0">if len(usedAvatars) &gt;= totalAvatars </span><span class="cov0" title="0">{
+                avatarUsage, err := s.userRepo.GetAvatarUsage(ctx)
+                if err != nil </span><span class="cov0" title="0">{
+                        return domain.User{}, fmt.Errorf("failed to get avatar usage: %w", err)
+                }</span>
+
+                <span class="cov0" title="0">var leastUsedID int
+                minUsage := -1
+                for id, usage := range avatarUsage </span><span class="cov0" title="0">{
+                        if minUsage == -1 || usage &lt; minUsage </span><span class="cov0" title="0">{
+                                minUsage = usage
+                                leastUsedID = id
+                        }</span>
+                }
+
+                <span class="cov0" title="0">avatar, err := s.getSpecificRickAndMortyAvatar(ctx, leastUsedID)
+                if err != nil </span><span class="cov0" title="0">{
+                        return domain.User{}, fmt.Errorf("failed to get specific avatar: %w", err)
+                }</span>
+
+                <span class="cov0" title="0">user.AvatarID = avatar.ID
+                user.AvatarURL = avatar.URL
+                user.DisplayName = avatar.Name
+
+                if err := s.userRepo.Update(ctx, user); err != nil </span><span class="cov0" title="0">{
+                        return domain.User{}, fmt.Errorf("failed to update user avatar: %w", err)
+                }</span>
+
+                <span class="cov0" title="0">return user, nil</span>
+        }
+
+        <span class="cov0" title="0">var unusedID int
+        for i := 1; i &lt;= totalAvatars; i++ </span><span class="cov0" title="0">{
+                if !usedAvatars[i] </span><span class="cov0" title="0">{
+                        unusedID = i
+                        break</span>
+                }
+        }
+
+        <span class="cov0" title="0">avatar, err := s.getSpecificRickAndMortyAvatar(ctx, unusedID)
+        if err != nil </span><span class="cov0" title="0">{
+                return domain.User{}, fmt.Errorf("failed to get specific avatar: %w", err)
+        }</span>
+
+        <span class="cov0" title="0">user.AvatarID = avatar.ID
+        user.AvatarURL = avatar.URL
+        user.DisplayName = avatar.Name
+
+        if err := s.userRepo.Update(ctx, user); err != nil </span><span class="cov0" title="0">{
+                return domain.User{}, fmt.Errorf("failed to update user avatar: %w", err)
+        }</span>
+
+        <span class="cov0" title="0">return user, nil</span>
+}
+
+func (s *UserService) GetRickAndMortyAvatar(ctx context.Context) (domain.Avatar, error) <span class="cov0" title="0">{
+        totalAvatars, err := s.getTotalAvatarCount(ctx)
+        if err != nil </span><span class="cov0" title="0">{
+                return domain.Avatar{}, err
+        }</span>
+
+        <span class="cov0" title="0">randomID := (time.Now().Nanosecond() % totalAvatars) + 1
+
+        return s.getSpecificRickAndMortyAvatar(ctx, randomID)</span>
+}
+
+func (s *UserService) getSpecificRickAndMortyAvatar(ctx context.Context, id int) (domain.Avatar, error) <span class="cov0" title="0">{
+        url := fmt.Sprintf("%s/character/%d", rickAndMortyAPIBaseURL, id)
+
+        req, err := http.NewRequestWithContext(ctx, http.MethodGet, url, nil)
+        if err != nil </span><span class="cov0" title="0">{
+                return domain.Avatar{}, fmt.Errorf("failed to create request: %w", err)
+        }</span>
+
+        <span class="cov0" title="0">resp, err := s.httpClient.Do(req)
+        if err != nil </span><span class="cov0" title="0">{
+                return domain.Avatar{}, fmt.Errorf("failed to fetch avatar: %w", err)
+        }</span>
+        <span class="cov0" title="0">defer resp.Body.Close()
+
+        if resp.StatusCode != http.StatusOK </span><span class="cov0" title="0">{
+                return domain.Avatar{}, fmt.Errorf("API returned non-200 status: %d", resp.StatusCode)
+        }</span>
+
+        <span class="cov0" title="0">var character RickAndMortyCharacter
+        if err := json.NewDecoder(resp.Body).Decode(&amp;character); err != nil </span><span class="cov0" title="0">{
+                return domain.Avatar{}, fmt.Errorf("failed to decode API response: %w", err)
+        }</span>
+
+        <span class="cov0" title="0">return domain.Avatar{
+                ID:   character.ID,
+                Name: character.Name,
+                URL:  character.Image,
+        }, nil</span>
+}
+
+func (s *UserService) getTotalAvatarCount(ctx context.Context) (int, error) <span class="cov0" title="0">{
+        if s.totalAvatars &gt; 0 </span><span class="cov0" title="0">{
+                return s.totalAvatars, nil
+        }</span>
+
+        <span class="cov0" title="0">url := fmt.Sprintf("%s/character", rickAndMortyAPIBaseURL)
+
+        req, err := http.NewRequestWithContext(ctx, http.MethodGet, url, nil)
+        if err != nil </span><span class="cov0" title="0">{
+                return 0, fmt.Errorf("failed to create request: %w", err)
+        }</span>
+
+        <span class="cov0" title="0">resp, err := s.httpClient.Do(req)
+        if err != nil </span><span class="cov0" title="0">{
+                return 0, fmt.Errorf("failed to fetch character count: %w", err)
+        }</span>
+        <span class="cov0" title="0">defer resp.Body.Close()
+
+        if resp.StatusCode != http.StatusOK </span><span class="cov0" title="0">{
+                return 0, fmt.Errorf("API returned non-200 status: %d", resp.StatusCode)
+        }</span>
+
+        <span class="cov0" title="0">var apiResp RickAndMortyResponse
+        if err := json.NewDecoder(resp.Body).Decode(&amp;apiResp); err != nil </span><span class="cov0" title="0">{
+                return 0, fmt.Errorf("failed to decode API response: %w", err)
+        }</span>
+
+        <span class="cov0" title="0">s.totalAvatars = apiResp.Info.Count
+        return s.totalAvatars, nil</span>
+}
+
+func generateSessionID() (string, error) <span class="cov0" title="0">{
+        b := make([]byte, 32)
+        _, err := rand.Read(b)
+        if err != nil </span><span class="cov0" title="0">{
+                return "", err
+        }</span>
+        <span class="cov0" title="0">return base64.URLEncoding.EncodeToString(b), nil</span>
+}
+</pre>
+		
+		</div>
+	</body>
+	<script>
+	(function() {
+		var files = document.getElementById('files');
+		var visible;
+		files.addEventListener('change', onChange, false);
+		function select(part) {
+			if (visible)
+				visible.style.display = 'none';
+			visible = document.getElementById(part);
+			if (!visible)
+				return;
+			files.value = part;
+			visible.style.display = 'block';
+			location.hash = part;
+		}
+		function onChange() {
+			select(files.value);
+			window.scrollTo(0, 0);
+		}
+		if (location.hash != "") {
+			select(location.hash.substr(1));
+		}
+		if (!visible) {
+			select("file0");
+		}
+	})();
+	</script>
+</html>

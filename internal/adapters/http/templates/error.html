@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    
+    <style>
+        :root {
+            --bg: #121212;
+            --card-bg: #1e1e1e;
+            --card-bg-hover: #252525;
+            --accent: #6366f1;
+            --accent-light: rgba(99, 102, 241, 0.15);
+            --accent-dark: #4f46e5;
+            --text-light: #e2e8f0;
+            --text-primary: #f8fafc;
+            --text-muted: #94a3b8;
+            --border: #2d2d2d;
+            --border-radius: 8px;
+            --shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            --transition: all 0.2s ease;
+        }
+
+        body {
+            background-color: var(--bg);
+            margin: 0;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            color: var(--text-light);
+            line-height: 1.5;
+            font-size: 14px;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+
+
+        header {
+            background-color: var(--card-bg);
+            padding: 14px 16px;
+            text-align: center;
+            box-shadow: var(--shadow);
+            position: sticky;
+            top: 0;
+            z-index: 10;
+            border-bottom: 1px solid var(--border);
+        }
+
+        header h1 {
+            margin: 0;
+            font-size: 1.25rem;
+            color: var(--text-primary);
+            font-weight: 600;
+            margin-bottom: 10px;
+        }
+
+        main {
+            max-width: 600px;
+            margin: 24px auto;
+            padding: 0 16px;
+            flex: 1;
+            position: relative;
+            z-index: 1;
+        }
+
+        .error-container {
+            background-color: var(--card-bg);
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow);
+            border: 1px solid var(--border);
+            padding: 24px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* Comic image inside error container */
+        .error-comic {
+            width: 100%;
+            max-height:300px;
+            margin-bottom: 20px;
+            border-radius: 4px;
+            object-fit: contain;
+        }
+
+        .error-code {
+            color: var(--accent);
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin: 0 0 16px 0;
+        }
+
+        .error-message {
+            color: var(--text-primary);
+            font-size: 1.25rem;
+            margin: 0 0 24px 0;
+        }
+
+        .error-description {
+            color: var(--text-muted);
+            margin-bottom: 32px;
+            font-size: 1rem;
+        }
+
+        .error-actions {
+            display: flex;
+            justify-content: center;
+            gap: 16px;
+            margin-top: 24px;
+        }
+
+        .button {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 10px 18px;
+            border-radius: 6px;
+            font-weight: 500;
+            font-size: 0.95rem;
+            text-decoration: none;
+            transition: var(--transition);
+        }
+
+        .button-primary {
+            background-color: var(--accent);
+            color: white;
+        }
+
+        .button-primary:hover {
+            background-color: var(--accent-dark);
+        }
+
+        .button-secondary {
+            background-color: var(--card-bg-hover);
+            color: var(--text-light);
+            border: 1px solid var(--border);
+        }
+
+        .button-secondary:hover {
+            background-color: var(--accent-light);
+            color: var(--accent);
+        }
+
+
+
+        @media (max-width: 480px) {
+            .error-container {
+                padding: 16px;
+            }
+
+            .error-code {
+                font-size: 2rem;
+            }
+
+            .error-message {
+                font-size: 1.1rem;
+            }
+
+            .error-actions {
+                flex-direction: column;
+                gap: 12px;
+            }
+
+            .button {
+                width: 100%;
+                justify-content: center;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <header>
+        <h1>1337b04rd</h1>
+    </header>
+
+    <main>
+        <div class="error-container">
+            <!-- Comic image inside the error container -->
+            <img src="/static/empty.png" alt="Error Comic" class="error-comic">
+
+            <h2 class="error-message">{{.Message}}</h2>
+            <p class="error-description">Sorry, an error has occurred. Please try again or return to the home page.</p>
+
+            <div class="error-actions">
+                <a href="javascript:history.back()" class="button button-secondary">Go Back</a>
+                <a href="/" class="button button-primary">Return to Home</a>
+            </div>
+        </div>
+    </main>
+
+</body>
+
+</html>

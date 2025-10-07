@@ -1,0 +1,793 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Post Page</title>
+  <style>
+    :root {
+      --bg: #121212;
+      --card-bg: #1e1e1e;
+      --card-bg-hover: #252525;
+      --accent: #6366f1;
+      --accent-light: rgba(99, 102, 241, 0.15);
+      --accent-dark: #4f46e5;
+      --text-light: #e2e8f0;
+      --text-primary: #f8fafc;
+      --text-muted: #94a3b8;
+      --border: #2d2d2d;
+      --border-radius: 8px;
+      --shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+      --transition: all 0.2s ease;
+    }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+      background-color: var(--bg);
+      color: var(--text-light);
+      line-height: 1.5;
+      font-size: 14px;
+    }
+
+    svg {
+      display: inline-block;
+      vertical-align: middle;
+    }
+
+    .header {
+      background-color: var(--card-bg);
+      padding: 14px 16px;
+      text-align: center;
+      box-shadow: var(--shadow);
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .header__title {
+      margin: 0;
+      font-size: 1.25rem;
+      color: var(--text-primary);
+      font-weight: 600;
+    }
+
+    .main {
+      max-width: 700px;
+      margin: 16px auto;
+      padding: 0 12px;
+    }
+
+    .post {
+      background-color: var(--card-bg);
+      border-radius: var(--border-radius);
+      padding: 16px;
+      margin-bottom: 16px;
+      box-shadow: var(--shadow);
+      border: 1px solid var(--border);
+    }
+
+    .post__header {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .post__avatar,
+    .comment__avatar {
+      border-radius: 50%;
+      object-fit: cover;
+    }
+
+    .post__author {
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .post__content {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .post__image {
+      width: 100%;
+      max-width: 200px;
+      border-radius: var(--border-radius);
+      object-fit: cover;
+      transition: var(--transition);
+    }
+
+    .post__image:hover {
+      transform: scale(1.02);
+    }
+
+    .post__text {
+      flex: 1;
+      min-width: 240px;
+      overflow-wrap: break-word;
+      word-break: break-all;
+    }
+
+    .post__title {
+      margin-top: 0;
+      margin-bottom: 8px;
+      color: var(--text-primary);
+      font-size: 1.1rem;
+      overflow-wrap: break-word;
+      word-break: break-all;
+    }
+
+    .post__body {
+      margin: 0;
+      color: var(--text-light);
+    }
+
+    .comments {
+      margin-top: 24px;
+    }
+
+    .comments__title {
+      font-size: 1rem;
+      font-weight: 600;
+      margin-bottom: 12px;
+      color: var(--text-primary);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .comments__title::after {
+      content: "";
+      flex: 1;
+      height: 1px;
+      background-color: var(--border);
+      margin-left: 8px;
+    }
+
+    .comments__list {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+    }
+
+    .comment {
+      background-color: var(--card-bg);
+      border-radius: var(--border-radius);
+      padding: 12px;
+      margin-bottom: 10px;
+      box-shadow: var(--shadow);
+      border: 1px solid var(--border);
+      border-left: 2px solid var(--border);
+      transition: var(--transition);
+    }
+
+    .comment:hover {
+      border-left-color: var(--accent);
+      background-color: var(--card-bg-hover);
+    }
+
+    .comment__header {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+
+    .comment__author {
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .comment__time {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+    }
+
+    .comment__content {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .comment__text {
+      margin: 0;
+      color: var(--text-light);
+      overflow-wrap: break-word;
+      word-break: break-all;
+    }
+
+    .comment__image {
+      max-width: 180px;
+      border-radius: 6px;
+      align-self: flex-start;
+    }
+
+    .comment__replies {
+      list-style: none;
+      padding-left: 12px;
+      margin-top: 10px;
+      border-left: 1px dashed var(--border);
+    }
+
+    .comment__actions {
+      display: flex;
+      gap: 10px;
+      margin-top: 8px;
+    }
+
+    .comment__button {
+      background: none;
+      color: var(--text-muted);
+      border: none;
+      padding: 4px 8px;
+      font-size: 0.8rem;
+      cursor: pointer;
+      border-radius: 4px;
+      transition: var(--transition);
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .comment__button:hover {
+      background-color: var(--accent-light);
+      color: var(--accent);
+    }
+
+    .comment__form {
+      margin-top: 10px;
+      display: none;
+      animation: fadeIn 0.3s ease-in-out;
+      background-color: var(--card-bg-hover);
+      padding: 10px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+    }
+
+    .form {
+      background-color: var(--card-bg);
+      border-radius: var(--border-radius);
+      padding: 16px;
+      box-shadow: var(--shadow);
+      margin-top: 24px;
+      border: 1px solid var(--border);
+    }
+
+    .form__title {
+      font-size: 1rem;
+      margin-top: 0;
+      margin-bottom: 12px;
+      color: var(--text-primary);
+    }
+
+    .form__field {
+      margin-bottom: 10px;
+    }
+
+    .form__textarea {
+      width: 100%;
+      min-height: 80px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      padding: 10px;
+      font-size: 13px;
+      resize: vertical;
+      transition: var(--transition);
+      box-sizing: border-box;
+      font-family: inherit;
+      background-color: var(--card-bg);
+      color: var(--text-light);
+    }
+
+    .form__textarea:focus {
+      border-color: var(--accent);
+      outline: none;
+      box-shadow: 0 0 0 2px var(--accent-light);
+    }
+
+    .form__controls {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 10px;
+    }
+
+    .form__file {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .form__file-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 10px;
+      background-color: var(--card-bg);
+      color: var(--text-muted);
+      border-radius: 4px;
+      cursor: pointer;
+      font-size: 0.8rem;
+      transition: var(--transition);
+      border: 1px solid var(--border);
+    }
+
+    .form__file-label:hover {
+      background-color: var(--card-bg-hover);
+      color: var(--text-light);
+    }
+
+    .form__file-input {
+      width: 0.1px;
+      height: 0.1px;
+      opacity: 0;
+      overflow: hidden;
+      position: absolute;
+      z-index: -1;
+    }
+
+    .form__file-name {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      max-width: 120px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .form__submit {
+      background-color: var(--accent);
+      color: white;
+      padding: 6px 12px;
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+      font-weight: 500;
+      transition: var(--transition);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.85rem;
+    }
+
+    .form__submit:hover {
+      background-color: var(--accent-dark);
+    }
+
+    .form__submit:disabled {
+      background-color: var(--border);
+      color: var(--text-muted);
+      cursor: not-allowed;
+    }
+
+    .form__actions {
+      display: flex;
+      gap: 8px;
+    }
+
+    .form__cancel {
+      background-color: transparent;
+      color: var(--text-muted);
+      padding: 6px 12px;
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      cursor: pointer;
+      font-weight: 500;
+      transition: var(--transition);
+      font-size: 0.85rem;
+    }
+
+    .form__cancel:hover {
+      background-color: var(--card-bg-hover);
+      color: var(--text-light);
+    }
+
+    .icon-svg {
+      display: none;
+    }
+
+    nav {
+      display: flex;
+      justify-content: center;
+      gap: 20px;
+      margin-top: 10px;
+    }
+
+    nav a {
+      text-decoration: none;
+      color: var(--accent);
+      font-size: 0.9rem;
+      transition: var(--transition);
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    nav a:hover {
+      color: var(--accent-dark);
+    }
+
+    .nav-separator {
+      color: var(--text-muted);
+    }
+
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(-5px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @media (max-width: 600px) {
+      .post__content {
+        flex-direction: column;
+      }
+
+      .post__image {
+        max-width: 100%;
+      }
+
+      .form__controls {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 10px;
+      }
+
+      .form__actions {
+        width: 100%;
+        justify-content: flex-end;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <!-- SVG Icons Definitions -->
+  <svg class="icon-svg" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+    <defs>
+      <symbol id="icon-reply" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+        stroke-linecap="round" stroke-linejoin="round">
+        <path
+          d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z">
+        </path>
+      </symbol>
+      <symbol id="icon-send" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+        stroke-linecap="round" stroke-linejoin="round">
+        <line x1="22" y1="2" x2="11" y2="13"></line>
+        <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+      </symbol>
+      <symbol id="icon-image" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+        stroke-linecap="round" stroke-linejoin="round">
+        <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
+        <circle cx="8.5" cy="8.5" r="1.5"></circle>
+        <polyline points="21 15 16 10 5 21"></polyline>
+      </symbol>
+      <symbol id="icon-upload" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+        stroke-linecap="round" stroke-linejoin="round">
+        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+        <polyline points="17 8 12 3 7 8"></polyline>
+        <line x1="12" y1="3" x2="12" y2="15"></line>
+      </symbol>
+      <symbol id="icon-create" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+        stroke-linecap="round" stroke-linejoin="round">
+        <line x1="12" y1="5" x2="12" y2="19"></line>
+        <line x1="5" y1="12" x2="19" y2="12"></line>
+      </symbol>
+      <symbol id="icon-home" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+        stroke-linecap="round" stroke-linejoin="round">
+        <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
+        <polyline points="9 22 9 12 15 12 15 22"></polyline>
+      </symbol>
+      <symbol id="icon-archive" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+        stroke-linecap="round" stroke-linejoin="round">
+        <polyline points="21 8 21 21 3 21 3 8"></polyline>
+        <rect x="1" y="3" width="22" height="5"></rect>
+        <line x1="10" y1="12" x2="14" y2="12"></line>
+      </symbol>
+      <symbol id="icon-settings" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="12" r="3"></circle>
+        <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+      </symbol>
+    </defs>
+  </svg>
+
+  <header class="header">
+    <h1 class="header__title">Thread</h1>
+    <nav>
+      <a href="/" class="header__link">
+        <svg width="14" height="14">
+          <use xlink:href="#icon-home"></use>
+        </svg>
+        Catalog
+      </a>
+      <span class="nav-separator">|</span>
+      <a href="/create">
+        <svg width="14" height="14">
+          <use xlink:href="#icon-create"></use>
+        </svg>
+        Create Post
+      </a>
+      <span class="nav-separator">|</span>
+      <a href="/archive">
+        <svg width="14" height="14">
+          <use xlink:href="#icon-archive"></use>
+        </svg>
+        Archive
+      </a>
+      <span class="nav__separator">|</span>
+      <a href="/settings" class="nav__link">
+          <svg width="14" height="14" class="icon">
+              <use xlink:href="#icon-settings"></use>
+          </svg>
+          Settings
+      </a>
+    </nav>
+  </header>
+
+  <main class="main">
+    <div class="post">
+      <div class="post__header">
+        <img class="post__avatar" src="{{.User.AvatarURL}}" alt="" width="32" height="32">
+        <span class="post__author">{{.User.DisplayName}}</span>
+      </div>
+      <div class="post__content">
+        {{if .ImageURL}}
+        <img class="post__image" src="{{.ImageURL}}" alt="" />
+        {{end}}
+        <div class="post__text">
+          <h3 class="post__title">{{.Title}}</h3>
+          <p class="post__body">{{.Content}}</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="comments">
+      <h2 class="comments__title">Comments</h2>
+      <ul class="comments__list">
+        {{range .Comments}}
+        {{template "comment" .}}
+        {{else}}
+        <li class="comment">
+          <p class="comment__text">No comments yet. Be the first to comment!</p>
+        </li>
+        {{end}}
+      </ul>
+    </div>
+
+    <div class="form">
+      <h3 class="form__title">Add a Comment</h3>
+      <form id="main-comment-form" action="/api/comment/create" method="POST" enctype="multipart/form-data"
+        onsubmit="return validateForm(this)">
+        <input type="hidden" name="post_id" value="{{.ID}}" />
+        <div class="form__field">
+          <textarea class="form__textarea" name="comment" placeholder="Share your thoughts..."
+            oninput="checkFormValidity(this.form)"></textarea>
+        </div>
+        <div class="form__controls">
+          <div class="form__file">
+            <label class="form__file-label" for="file-upload">
+              <svg width="14" height="14">
+                <use xlink:href="#icon-image"></use>
+              </svg>
+              Image
+            </label>
+            <input class="form__file-input" id="file-upload" name="file" type="file" accept="image/*" />
+            <span class="form__file-name" id="file-name"></span>
+          </div>
+          <button class="form__submit" type="submit" disabled>
+            <svg width="14" height="14">
+              <use xlink:href="#icon-send"></use>
+            </svg>
+            Post Comment
+          </button>
+        </div>
+      </form>
+    </div>
+  </main>
+
+  {{define "comment"}}
+  <li class="comment">
+    <div class="comment__header">
+      <img class="comment__avatar" src="{{.Comment.AvatarURL}}" alt="" width="32" height="32">
+      <strong class="comment__author">{{.Comment.DisplayName}}</strong>
+      <span class="comment__time" data-timestamp="{{.Comment.CreatedAt}}"></span>
+    </div>
+    <div class="comment__content">
+      <p class="comment__text">{{.Comment.Content}}</p>
+      {{if .Comment.ImageURL}}
+      <img class="comment__image" src="{{.Comment.ImageURL}}" alt="" />
+      {{end}}
+    </div>
+
+    <div class="comment__actions">
+      <button class="comment__button reply-button" data-comment-id="{{.Comment.ID}}">
+        <svg width="12" height="12">
+          <use xlink:href="#icon-reply"></use>
+        </svg>
+        Reply
+      </button>
+    </div>
+
+    <form class="comment__form" id="reply-form-{{.Comment.ID}}" action="/api/comment/create" method="POST"
+      enctype="multipart/form-data" onsubmit="return validateForm(this)">
+      <input type="hidden" name="post_id" value="{{.Comment.PostID}}" />
+      <input type="hidden" name="parent_id" value="{{.Comment.ID}}" />
+      <textarea class="form__textarea" name="comment" placeholder="Reply to this comment..."
+        oninput="checkFormValidity(this.form)"></textarea>
+      <div class="form__controls">
+        <div class="form__file">
+          <label class="form__file-label" for="reply-file-{{.Comment.ID}}">
+            <svg width="12" height="12">
+              <use xlink:href="#icon-image"></use>
+            </svg>
+            Image
+          </label>
+          <input class="form__file-input" id="reply-file-{{.Comment.ID}}" name="file" type="file" accept="image/*" />
+          <span class="form__file-name"></span>
+        </div>
+        <div class="form__actions">
+          <button type="button" class="form__cancel" onclick="closeReplyForm(this)">Cancel</button>
+          <button class="form__submit" type="submit" disabled>
+            Reply
+          </button>
+        </div>
+      </div>
+    </form>
+
+    {{if .Replies}}
+    <ul class="comment__replies">
+      {{range .Replies}}
+      {{template "comment" .}}
+      {{end}}
+    </ul>
+    {{end}}
+  </li>
+  {{end}}
+
+  <script>
+    // File upload handling
+    document.querySelectorAll('.form__file-input').forEach(input => {
+      input.addEventListener('change', function (e) {
+        const fileName = e.target.files[0] ? e.target.files[0].name : '';
+        const fileNameEl = this.closest('.form__file').querySelector('.form__file-name');
+        if (fileNameEl) {
+          fileNameEl.textContent = fileName;
+        }
+
+        const label = this.previousElementSibling;
+        if (this.files.length > 0) {
+          label.style.color = 'var(--accent)';
+        } else {
+          label.style.color = 'var(--text-muted)';
+        }
+
+        // Check form validity
+        checkFormValidity(this.form);
+      });
+    });
+
+    // Format timestamps
+    document.addEventListener('DOMContentLoaded', function () {
+      document.querySelectorAll('[data-timestamp]').forEach(el => {
+        const timestamp = el.getAttribute('data-timestamp');
+        el.textContent = formatDate(timestamp);
+      });
+    });
+
+    // Handle reply buttons
+    const replyButtons = document.querySelectorAll('.reply-button');
+    replyButtons.forEach(btn => {
+      btn.addEventListener('click', function () {
+        // Close all open reply forms first
+        document.querySelectorAll('.comment__form').forEach(form => {
+          form.style.display = 'none';
+        });
+
+        // Open this reply form
+        const commentId = this.getAttribute('data-comment-id');
+        const replyForm = document.getElementById('reply-form-' + commentId);
+        if (replyForm) {
+          replyForm.style.display = 'block';
+          replyForm.querySelector('textarea').focus();
+        }
+      });
+    });
+
+    // Close reply form
+    function closeReplyForm(button) {
+      const form = button.closest('form');
+      if (form) {
+        form.style.display = 'none';
+        // Reset form
+        form.reset();
+        const fileNameEl = form.querySelector('.form__file-name');
+        if (fileNameEl) {
+          fileNameEl.textContent = '';
+        }
+      }
+    }
+
+    // Form validation
+    function validateForm(form) {
+      const textarea = form.querySelector('textarea[name="comment"]');
+      if (!textarea || textarea.value.trim() === '') {
+        return false;
+      }
+      return true;
+    }
+
+    function checkFormValidity(form) {
+      const textarea = form.querySelector('textarea[name="comment"]');
+      const submitButton = form.querySelector('.form__submit');
+
+      if (textarea && submitButton) {
+        submitButton.disabled = textarea.value.trim() === '';
+      }
+    }
+
+    // Format date to something pretty
+    function formatDate(dateString) {
+      if (!dateString) {
+        console.warn("formatDate received invalid input:", dateString);
+        return '';
+      }
+
+      const match = dateString.match(/^(\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2})/);
+      if (!match) {
+        console.warn("Could not extract valid date from string:", dateString);
+        return dateString;
+      }
+
+      const cleaned = match[1].replace(' ', 'T') + 'Z';
+      const date = new Date(cleaned);
+      const now = new Date();
+
+      if (isNaN(date.getTime())) {
+        console.warn("Invalid date parsed");
+        return dateString;
+      }
+
+      // const now = new Date();
+      const diffMs = now - date;
+      const diffSecs = Math.floor(diffMs / 1000);
+      const diffMins = Math.floor(diffSecs / 60);
+      const diffHours = Math.floor(diffMins / 60);
+      const diffDays = Math.floor(diffHours / 24);
+
+      // Recent times show as "just now", "5m ago", etc.
+      if (diffSecs < 60) {
+        return 'just now';
+      } else if (diffMins < 60) {
+        return `${diffMins}m ago`;
+      } else if (diffHours < 24) {
+        return `${diffHours}h ago`;
+      } else if (diffDays < 7) {
+        return `${diffDays}d ago`;
+      }
+
+      // Older dates show day and month
+      const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+      const day = date.getDate();
+      const month = months[date.getMonth()];
+
+      // Include year if not current year
+      if (date.getFullYear() !== now.getFullYear()) {
+        return `${day} ${month}, ${date.getFullYear()}`;
+      }
+
+      return `${day} ${month}`;
+    }
+  </script>
+</body>
+
+</html>
